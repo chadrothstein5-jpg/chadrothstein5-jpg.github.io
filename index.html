@@ -343,6 +343,30 @@ label.sw{display:flex;gap:9px;align-items:center;font-size:.92rem}
 .tabs{justify-content:center;padding-left:0;max-width:900px;margin-inline:auto}
 .pad .credit{text-align:center;margin-inline:auto}
 .deskbar{justify-content:center;gap:10px 28px}
+/* router simulation */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rm{border:1.5px solid var(--line);border-radius:6px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;min-height:142px;background:var(--card);transition:border-color .2s,background .2s}
+.rm.on{border-color:var(--ink)}
+.rm.off{opacity:.5;border-style:dotted;background:var(--paper-2)}
+.rm.hot{border-color:var(--accent);border-style:dashed}
+.rm b{font-family:var(--display);font-weight:650;line-height:1.1}
+.rm small{font-size:.76rem;color:var(--ink-2)}
+.rs{font-size:.8rem;font-weight:500}
+.rc{display:flex;flex-wrap:wrap;gap:4px}
+.rc em{font-style:normal;font-size:.72rem;background:var(--p4);border:1px solid var(--ink);border-radius:99px;padding:1px 8px}
+.rc em.ld{background:transparent;border-style:dashed;animation:tpulse2 .8s ease-in-out infinite}
+.rc i{font-style:normal;font-size:.72rem;color:var(--ink-2)}
+.rd{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;min-height:12px}
+.rd u{width:12px;height:12px;border-radius:3px;background:var(--accent);animation:rpop .25s ease-out}
+.rlog{list-style:none;margin:0;padding:0;font-size:.86rem;display:flex;flex-direction:column;gap:5px;min-height:11.5em}
+.rlog li{padding-left:10px;border-left:2px solid var(--line)}
+.rlog li:first-child{border-color:var(--ink);font-weight:500}
+.rlog li.bad{border-color:var(--accent);color:var(--ink-2)}
+.toy.rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@keyframes rpop{from{transform:scale(.3);opacity:0}}
+@keyframes tpulse2{50%{opacity:.4}}
+@media (max-width:760px){.toy.rt{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rd u,.rc em.ld{animation:none}}
 /* wall */
 .cmp{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .cmp img{display:block;width:100%;height:auto;border-radius:3px}
@@ -476,14 +500,24 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
           <div class="bars" id="ebest"></div>
         </div>
       </div>
-      <div class="toy" data-x="router">
-        <span class="mono">Mesh</span>
-        <h3>Who takes the job?</h3>
-        <p>Pick a job and see where the router sends it.</p>
-        <div class="pills" id="jobs"></div>
-        <div class="rack" id="rack"></div>
-        <label class="sw" for="stream"><input type="checkbox" id="stream"> I’m streaming a game on the PC</label>
-        <p class="note" id="jobnote"></p>
+      <div class="toy wide rt" data-x="router">
+        <div>
+          <div class="rgrid" id="rgrid"></div>
+          <div class="key"><span><i style="background:var(--accent)"></i>A request being answered</span><span><i style="background:var(--p4)"></i>Model loaded</span></div>
+        </div>
+        <div>
+          <span class="mono">Live · Mesh</span>
+          <h3>Watch the router work</h3>
+          <p>Requests arrive and the router picks a machine for each one, using the same rule as the real thing. Send your own, or change what the machines are doing and watch it reroute.</p>
+          <div class="pills" id="rsend"></div>
+          <label class="sw" for="rflow"><input type="checkbox" id="rflow" checked> Keep requests coming</label>
+          <label class="sw" for="rgame"><input type="checkbox" id="rgame"> I’m streaming a game on the PC</label>
+          <label class="sw" for="rhot"><input type="checkbox" id="rhot"> Old laptop 1 is running hot</label>
+          <label class="sw" for="roff"><input type="checkbox" id="roff"> Old laptop 2 is switched off</label>
+          <div class="stats"><div><b id="rdone">0</b><span class="mono">Answered</span></div><div><b id="rfail">0</b><span class="mono">Turned away</span></div></div>
+          <span class="mono">What the router just decided</span>
+          <ol class="rlog" id="rlog"></ol>
+        </div>
       </div>
       <div class="toy" data-x="tries">
         <span class="mono">Weight-space programming</span>
@@ -687,7 +721,7 @@ const P=[
   facts:[["Machines","M5 Pro 48 GB, RTX 3060 12 GB PC, two GTX 1650 4 GB laptops"],["Routes","Chat, images, video encodes, transcription, shell commands"],["Rule","The PC leaves the pool while I stream"]],
   how:[["One address for every model","A small server on the laptop offers a single OpenAI-compatible endpoint. An app asks for a model by size (small, medium, large) or just says “auto”. Every reply carries a header naming the machine that answered."],
    ["How it picks a machine","For each request it lists the machines that can serve that model and drops any that are offline, in game mode or strained. Of the rest it prefers one that already has the model loaded, and among those the one with the fewest requests in flight. If nothing is loaded, it starts the one used least recently."],
-   ["Models come and go","A model loads the first time it is asked for and unloads after 10 idle minutes. On the 12 GB card the chat model and the image model take turns, because both do not fit at once."],
+   ["Models come and go","A model loads the first time it is asked for and unloads after it has sat idle for 90 minutes. On the 12 GB card the chat model and the image model take turns, because both do not fit at once."],
    ["Health, every 10 seconds","The router snapshots every machine every 10 seconds. A hardware video-encode session on the PC means I am streaming a game: the PC is marked as gaming within about 10 seconds, new jobs avoid it, and its models unload. It rejoins about 10 seconds after I stop."],
    ["The governor","A second watcher reads the laptop every 10 seconds and the other machines every 60. A machine that runs hot or short on memory is marked strained for at least 3 minutes and gets no new AI work. Long training runs are paused when fans spin up or the laptop is on battery, and resume after 5 calm minutes."],
    ["Jobs","A shell job runs one command on the chosen machines at once. A batch job puts many commands in one queue and the machines pull from it, so a fast machine simply takes more. Each job has an id, a state and a log saved to disk, so history survives a restart."]]},
@@ -919,24 +953,76 @@ function EVO(rand,size=100,threshold=3.92,simDays=5){
 [["0177","A night sky over pines"],["0042","Misty mountains"],["0104","A jellyfish"],["0044","A heron in reeds"],["0189","Koi fish in a pond"],["0152","Rain over a city"],["0112","A desert at dusk"],["0240","Lotus on dark water"]]
  .forEach(([i,t])=>$("hang").append(el("figure",{},`<img src="wall/${i}.jpg" alt="${t}" width="380" height="380" loading="lazy"><figcaption>${t}</figcaption>`)));
 
-// mesh toy
-const M=[["mac","Laptop","M5 Pro, 48 GB"],["pc","Gaming PC","RTX 3060, 12 GB"],["l1","Old laptop 1","GTX 1650, 4 GB"],["l2","Old laptop 2","GTX 1650, 4 GB"]];
-const J=[
- {n:"Transcribe a recording",m:{mac:"Qwen3-ASR and Parakeet passes",pc:"Whisper pass",l1:"Whisper pass",l2:"Whisper pass"},t:"Every machine listens, then the passes are compared."},
- {n:"Make an image",m:{pc:"Z-Image-Turbo"},t:"Only the 3060 has the memory for the image model."},
- {n:"Re-encode a video",m:{mac:"VideoToolbox",pc:"NVENC",l1:"NVENC",l2:"NVENC"},t:"The video is cut into pieces and spread over every hardware encoder."},
- {n:"Small chat question",m:{l1:"small model",l2:"small model"},t:"Small questions go to the old laptops."},
- {n:"Big chat question",m:{mac:"large model"},t:"The largest model lives on the laptop’s 48 GB."}];
-let job=0;
-function rack(){
-  const s=$("stream").checked,j=J[job];let n=0;
-  $("rack").innerHTML=M.map(([k,name,spec])=>{const away=s&&k==="pc",on=j.m[k]&&!away;if(on)n++;
-    return `<div class="box ${on?"on":away?"away":""}"><b>${name}</b><small>${spec}</small><em>${away?"In game mode, left the pool":on?j.m[k]:"Not needed"}</em></div>`}).join("");
-  $("jobnote").textContent=n?j.t+(s&&j.m.pc?" The PC is skipped while it streams.":""):"No machine can take this right now. Jobs skip a machine in game mode unless forced.";
-  [...$("jobs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===job));
-}
-J.forEach((j,i)=>{const b=el("button",{type:"button",textContent:j.n});b.onclick=()=>{job=i;rack()};$("jobs").append(b)});
-$("stream").onchange=rack;rack();
+// router simulation: the selection rule from the mesh router's choose(), sped up
+(()=>{
+  const MS=[{id:"mac",name:"Laptop",spec:"M5 Pro, 48 GB"},{id:"pc",name:"Gaming PC",spec:"RTX 3060, 12 GB"},{id:"l1",name:"Old laptop 1",spec:"GTX 1650, 4 GB"},{id:"l2",name:"Old laptop 2",spec:"GTX 1650, 4 GB"}];
+  const HOSTS={large:["mac"],medium:["pc"],small:["l1","l2"],image:["pc"]},LABEL={large:"large chat model",medium:"medium chat model",small:"small chat model",image:"image model"};
+  const KINDS=[["small","Small chat"],["medium","Medium chat"],["large","Large chat"],["auto","Auto"],["image","Make an image"],["transcribe","Transcribe"]];
+  const TOOK={small:2600,medium:3200,large:3800,image:5200,transcribe:4600},IDLE=22000,LOAD=1500;
+  const st={};MS.forEach(m=>st[m.id]={loaded:{},loading:null,inflight:0,last:0});st.mac.loaded.large=1;st.l1.loaded.small=1;st.l2.loaded.small=1;   // these three are always on; only the PC loads and unloads
+  let n=0,done=0,fail=0,pend=[];
+  const blocked=id=>(id==="pc"&&$("rgame").checked)||(id==="l2"&&$("roff").checked);
+  const strained=id=>id==="l1"&&$("rhot").checked;
+  const why=id=>id==="pc"&&$("rgame").checked?"the PC is in game mode":id==="l2"&&$("roff").checked?"old laptop 2 is off":"old laptop 1 is strained";
+  const nm=id=>MS.find(m=>m.id===id).name;
+  function log(t,bad){const li=el("li",{},t);if(bad)li.className="bad";$("rlog").prepend(li);while($("rlog").children.length>6)$("rlog").lastChild.remove()}
+  function run(id,kind,ms){const m=st[id];m.inflight++;m.last=Date.now();draw();setTimeout(()=>{m.inflight--;m.last=Date.now();done++;draw()},ms)}
+  function choose(kind,heavy){                       // returns {id} | {wait} | {err}
+    const hosts=HOSTS[kind],ok=hosts.filter(id=>!blocked(id)&&!(heavy&&strained(id)));
+    if(!ok.length)return{err:hosts.map(why).join(" and ")};
+    const up=ok.filter(id=>st[id].loaded[kind]);
+    if(up.length){const id=up.sort((a,b)=>st[a].inflight-st[b].inflight||st[a].last-st[b].last)[0];return{id,note:st[id].inflight?`already loaded, ${st[id].inflight} in flight`:"already loaded and free"}}
+    const id=ok.sort((a,b)=>st[a].last-st[b].last)[0],m=st[id];
+    if(m.loading)return{wait:1};
+    const other=Object.keys(m.loaded).find(k=>k!==kind);
+    if(other&&id==="pc"){if(m.inflight)return{wait:1};delete m.loaded[other];log(`The PC’s ${LABEL[other]} unloads: only one fits in 12 GB.`)}
+    m.loading=kind;draw();setTimeout(()=>{m.loading=null;if(!blocked(id))m.loaded[kind]=1;m.last=Date.now();draw()},LOAD);
+    return{wait:1,started:id};
+  }
+  function send(kind,quiet){
+    const id=++n;
+    if(kind==="transcribe"){
+      const ok=MS.map(m=>m.id).filter(x=>!blocked(x)&&!strained(x));
+      if(!ok.length){fail++;log(`#${id} Transcribe: turned away, no machine is free.`,1);return draw()}
+      ok.forEach(x=>run(x,kind,TOOK.transcribe+Math.random()*1500));done-=ok.length-1;
+      return log(`#${id} Transcribe → split across ${ok.length} machine${ok.length>1?"s":""}: ${ok.map(nm).join(", ")}.`);
+    }
+    pend.push({id,kind,tries:0,order:kind==="auto"?["large","medium","small"]:[kind]});pump();
+  }
+  function pump(){
+    pend=pend.filter(r=>{
+      const name=KINDS.find(k=>k[0]===r.kind)[1];let last;
+      for(const k of r.order){const c=choose(k,k==="image");last=c;
+        if(c.id){run(c.id,k,TOOK[k]+Math.random()*1200);log(`#${r.id} ${name} → ${nm(c.id)} (${c.note}).`);return false}
+        if(c.wait){if(c.started)log(`#${r.id} ${name}: nothing loaded, starting the ${LABEL[k]} on ${nm(c.started)}.`);return ++r.tries<40}
+      }
+      fail++;log(`#${r.id} ${name}: turned away, ${last.err}.`,1);return false});
+    draw();
+  }
+  function draw(){
+    $("rgrid").innerHTML=MS.map(({id,name,spec})=>{const m=st[id],b=blocked(id),hot=strained(id);
+      const state=b?(id==="pc"?"In game mode":"Offline"):m.loading?"Loading a model…":hot?"Strained: no heavy jobs":m.inflight?"Working":"Ready";
+      const chips=Object.keys(m.loaded).map(k=>`<em>${LABEL[k]}</em>`).join("")+(m.loading?`<em class="ld">${LABEL[m.loading]}</em>`:"");
+      return `<div class="rm ${b?"off":hot?"hot":m.inflight?"on":""}"><b>${name}</b><small>${spec}</small><span class="rs">${state}</span><div class="rc">${chips||"<i>nothing loaded</i>"}</div><div class="rd">${"<u></u>".repeat(Math.min(m.inflight,12))}</div></div>`}).join("");
+    $("rdone").textContent=done;$("rfail").textContent=fail;
+  }
+  KINDS.forEach(([k,t])=>{const b=el("button",{type:"button",textContent:t});b.onclick=()=>send(k);$("rsend").append(b)});
+  ["rgame","rhot","roff"].forEach(id=>$(id).onchange=()=>{
+    if(id==="rgame"&&$(id).checked){st.pc.loaded={};st.pc.loading=null;log("Game mode: the PC leaves the pool and its models unload.")}
+    if(id==="rgame"&&!$(id).checked)log("The PC rejoins the pool.");
+    if(id==="roff"){st.l2.loaded=$(id).checked?{}:{small:1};st.l2.loading=null}
+    pump()});
+  setInterval(()=>{                                   // retry waiting requests, unload idle models, optional traffic
+    if(pend.length)pump();
+    const now=Date.now();let ch=0;
+    MS.forEach(({id})=>{const m=st[id];if(id==="pc"&&!m.inflight&&!m.loading&&Object.keys(m.loaded).length&&now-m.last>IDLE){m.loaded={};ch=1;log(`${nm(id)} sat idle, so its model unloads.`)}});
+    if(ch)draw();
+  },450);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)$("rflow").checked=false;
+  const mix=["small","small","medium","large","auto","small","image","medium","transcribe","large"];let tick=0;
+  setInterval(()=>{if($("rflow").checked&&!document.hidden&&!$("bench").hidden)send(mix[tick++%mix.length])},1700);
+  draw();
+})();
 
 // breakout scores
 const V=[
