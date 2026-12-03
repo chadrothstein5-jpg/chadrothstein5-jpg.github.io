@@ -131,16 +131,15 @@ tr[hidden]{display:none}
 #cbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #cbtn span{font-size:.7em;transition:transform .15s;display:inline-block}
 #cbtn[aria-expanded="true"] span{transform:rotate(180deg)}
-#cpanel{position:absolute;right:0;top:calc(100% + 14px);z-index:30;width:max-content;max-width:min(440px,90vw);padding:6px 20px 8px;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:5px 6px 0 rgba(28,37,64,.14);font-size:.95rem}
+#cpanel{display:flex;flex-wrap:wrap;gap:8px 34px;align-items:baseline;padding:14px 0 16px;border-top:1px solid var(--line);font-size:.95rem}
 #cpanel[hidden]{display:none}
-.cnote{font-family:var(--display);font-weight:650;font-size:1.05rem;padding:12px 0}
-#cpanel dl{margin:0}
-#cpanel dl div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+.cnote{font-family:var(--display);font-weight:650;font-size:1.02rem}
+#cpanel dl{margin:0;display:flex;flex-wrap:wrap;gap:8px 30px}
+#cpanel dl div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 #cpanel dt{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-#cpanel dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-width:0}
-#cpanel a{font-weight:500;border:0!important;text-decoration:underline;text-underline-offset:3px}
+#cpanel dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+#cpanel a{font-weight:500;text-decoration:underline;text-underline-offset:3px}
 #cpanel .mail{overflow-wrap:anywhere;min-width:0}
-@media (max-width:420px){#cpanel dl div{grid-template-columns:1fr;gap:2px}}
 .open{align-self:flex-start;display:inline-flex;gap:9px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:4px 14px 4px 11px;font-size:.86rem;font-weight:500;background:var(--card)}
 .open i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .who{gap:16px!important}
@@ -358,15 +357,16 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
   <header class="mast">
     <b>Chad Rothstein</b>
     <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><div class="cdrop"><button type="button" id="cbtn" aria-expanded="false" aria-controls="cpanel">Contact <span aria-hidden="true">▾</span></button>
-      <div id="cpanel" hidden>
+</div><a class="pill" href="#bench">Go to the desk</a></nav>
+  </header>
+  <div id="cpanel" hidden>
         <p class="cnote">Open to a part-time internship.</p>
         <dl>
           <div><dt>Email</dt><dd><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button></dd></div>
           <div><dt>GitHub</dt><dd><a href="https://github.com/chadrothstein5-jpg">chadrothstein5-jpg ↗</a></dd></div>
           <div><dt>Hugging Face</dt><dd><a href="https://huggingface.co/chad22">chad22 ↗</a></dd></div>
         </dl>
-      </div></div><a class="pill" href="#bench">Go to the desk</a></nav>
-  </header>
+  </div>
 </div></div>
 <div class="wrap">
 
@@ -475,7 +475,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
         <span class="mono" style="color:inherit;opacity:.75">A separate room</span>
         <h2>Talk to BMO</h2>
         <p>BMO is a voice model I trained. It listens and talks at the same time, like a person does. This opens BMO in its own page, away from the rest of this site, and asks for your microphone.</p>
-        <a class="enter" href="https://chads-macbook-pro.tail874af4.ts.net:8443/">Enter BMO’s room ↗</a>
+        <a class="enter" href="https://chad.tail874af4.ts.net/">Enter BMO’s room ↗</a>
         <small>BMO runs on my own computer. If the page will not load, BMO is asleep. If it says BMO is talking to someone, try again in a minute.</small>
       </div>
     </div>
@@ -722,9 +722,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.conta
 $("sgo").onclick=()=>{const g=GO[P[cur].id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
 $("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
 $("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
-const cOpen=on=>{const p=$("cpanel");p.hidden=!on;$("cbtn").setAttribute("aria-expanded",on);p.style.transform="";if(on){const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<10)p.style.transform=`translateX(${10-r.left}px)`;else if(r.right>W-10)p.style.transform=`translateX(${W-10-r.right}px)`}};
-$("cbtn").onclick=e=>{e.stopPropagation();cOpen($("cpanel").hidden)};
-addEventListener("click",e=>{if(!e.target.closest(".cdrop"))cOpen(false)});
+const cOpen=on=>{$("cpanel").hidden=!on;$("cbtn").setAttribute("aria-expanded",on)};
+$("cbtn").onclick=()=>cOpen($("cpanel").hidden);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cpanel").hidden){cOpen(false);$("cbtn").focus()}});
 $("mailcopy").onclick=async()=>{const b=$("mailcopy");try{await navigator.clipboard.writeText($("mail").textContent);b.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("mail"));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent="Selected"}setTimeout(()=>{b.textContent="Copy"},1600)};
 // desk views: one thing on the desk at a time
