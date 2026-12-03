@@ -11,6 +11,24 @@
 </head>
 <body>
 <style>
+.bt{display:flex;flex-direction:column;gap:12px;align-items:stretch;max-width:34em}
+button.enter{align-self:flex-start;border:0;cursor:pointer;font-family:var(--display);font-weight:750;font-size:1.15rem;line-height:1.2;padding:12px 26px;border-radius:99px;background:var(--room-ink);color:var(--room);display:inline-flex;align-items:center;gap:10px}
+button.enter::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.55}
+.bt[data-state="live"] button.enter{background:transparent;color:var(--room-ink);box-shadow:inset 0 0 0 2px var(--room-ink)}
+.bt[data-state="live"] button.enter::before{background:#ff8f8f;opacity:1}
+.bt[data-state="busy"] button.enter{opacity:.6;pointer-events:none}
+.tstatus{font-size:.95rem;opacity:.9;display:flex;align-items:center;gap:9px}
+.bt[data-state="live"] .tstatus::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#8fd0ff;animation:tpulse 1.4s ease-in-out infinite}
+.tbox{border:1.5px solid color-mix(in srgb,var(--room-ink) 45%,transparent);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:92px}
+.tbox .mono{color:inherit;opacity:.7}
+.tsaid{font-family:var(--display);font-size:1.12rem;line-height:1.35;overflow-wrap:anywhere}
+.tsaid:empty::before{content:attr(data-empty);opacity:.5;font-family:var(--body);font-size:.95rem}
+.face path{transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.bmo[data-talking] .face path{transform:scaleY(1.9) scaleX(.82)}
+@keyframes tpulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.tstatus::before{animation:none!important}.face path{transition:none}}
+</style>
+<style>
 /* Layout: a workshop wall. A shelf of project prints you pick from, a bench with two things to try, a tabbed notebook, then a plain ledger of what is finished and what is not. */
 :root{
   --paper:#eef1f7; --paper-2:#e3e8f2; --card:#fbfcfe; --ink:#1c2540; --ink-2:#4d5674; --line:#c5cce0;
@@ -474,9 +492,13 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
       <div>
         <span class="mono" style="color:inherit;opacity:.75">A separate room</span>
         <h2>Talk to BMO</h2>
-        <p>BMO is a voice model I trained. It listens and talks at the same time, like a person does. This opens BMO in its own page, away from the rest of this site, and asks for your microphone.</p>
-        <a class="enter" href="https://chad.tail874af4.ts.net/">Enter BMO’s room ↗</a>
-        <small>BMO runs on my own computer. If the page will not load, BMO is asleep. If it says BMO is talking to someone, try again in a minute.</small>
+        <p>BMO is a voice model I trained. It listens and talks at the same time, like a person does. Press the button and talk. BMO answers right here.</p>
+        <div class="bt" id="bmotalk" data-state="idle">
+          <button type="button" class="enter" id="bmobtn">Talk to BMO</button>
+          <p id="bmostatus" class="tstatus" aria-live="polite">Press the button and allow the microphone. Headphones work best.</p>
+          <div class="tbox"><span class="mono">BMO says</span><p id="bmosaid" class="tsaid" data-empty="BMO’s words will show here while it talks."></p></div>
+        </div>
+        <small>BMO runs on my own computer and talks to one person at a time. Nothing you say is saved. <a href="https://chad.tail874af4.ts.net/" style="color:inherit">Open BMO’s own page ↗</a></small>
       </div>
     </div>
     <div class="files" style="margin-top:20px;grid-template-columns:minmax(0,1fr)">
@@ -948,5 +970,6 @@ const KIND={"Hand-written Breakout net":"Research","Painter":"Research","Evo":"R
 ["All","Home systems","Research","Robot"].forEach((k,i)=>{const b=el("button",{type:"button",textContent:k});b.setAttribute("aria-pressed",i===0);
   b.onclick=()=>{[...$("lfilter").children].forEach(x=>x.setAttribute("aria-pressed",x===b));[...$("rows").children].forEach(tr=>{tr.hidden=k!=="All"&&tr.dataset.k!==k})};$("lfilter").append(b)});
 </script>
+<script src="bmo/talk.js"></script>
 </body>
 </html>
