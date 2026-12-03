@@ -124,6 +124,22 @@ tr[hidden]{display:none}
 #mailcopy{border:1.5px solid var(--ink);background:transparent;border-radius:99px;padding:2px 12px;font-size:.84rem}
 .glance a{font-weight:500;text-underline-offset:3px}
 @media (max-width:700px){.glance dl{grid-template-columns:1fr;padding:6px 16px}.glance dl>div{grid-template-columns:1fr;gap:2px}.glance dl>div:nth-child(2){border-top:1px solid var(--line)}}
+/* contact dropdown and the internship badge */
+.cdrop{position:relative}
+#cbtn{background:transparent;border:0;border-bottom:2px solid transparent;padding:0;font-weight:500;display:flex;gap:6px;align-items:center}
+#cbtn:hover,#cbtn[aria-expanded="true"]{border-color:var(--accent)}
+#cbtn span{font-size:.75rem;transition:transform .15s}
+#cbtn[aria-expanded="true"] span{transform:rotate(180deg)}
+#cpanel{position:absolute;right:0;top:calc(100% + 12px);z-index:30;width:max-content;max-width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:6px 8px 0 rgba(28,37,64,.18)}
+#cpanel[hidden]{display:none}
+#cpanel a{font-weight:500;border:0!important;text-decoration:underline;text-underline-offset:3px}
+#cpanel .mono{margin-top:2px}
+.crow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#cpanel .mail{overflow-wrap:anywhere;min-width:0;font-size:.95rem}
+.open{align-self:flex-start;display:inline-flex;gap:9px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:4px 14px 4px 11px;font-size:.86rem;font-weight:500;background:var(--card)}
+.open i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.who{gap:16px!important}
+@media (max-width:560px){#cpanel{right:auto;left:0}}
 /* bands */
 .band{background:var(--card);border-bottom:1px solid var(--line)}
 .mast nav{align-items:center}
@@ -337,13 +353,21 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 <div class="band"><div class="wrap">
   <header class="mast">
     <b>Chad Rothstein</b>
-    <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><a href="#contact">Contact</a><a class="pill" href="#bench">Go to the desk</a></nav>
+    <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><div class="cdrop"><button type="button" id="cbtn" aria-expanded="false" aria-controls="cpanel">Contact <span aria-hidden="true">▾</span></button>
+      <div id="cpanel" hidden>
+        <span class="mono">Email</span>
+        <div class="crow"><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button></div>
+        <span class="mono">Elsewhere</span>
+        <a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a>
+        <a href="https://huggingface.co/chad22">Hugging Face ↗</a>
+      </div></div><a class="pill" href="#bench">Go to the desk</a></nav>
   </header>
 </div></div>
 <div class="wrap">
 
   <div class="hello">
     <div class="who">
+      <span class="open"><i></i>Open to a part-time internship</span>
       <h1>Hi, I’m Chad.</h1>
       <a class="live" href="#bench" aria-label="Open the live Breakout network on the desk">
         <canvas id="hcv" width="360" height="360"></canvas>
@@ -358,13 +382,11 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
     </div>
   </div>
 
-  <section id="contact" class="glance" aria-label="At a glance">
+  <section id="glance" class="glance" aria-label="At a glance">
     <dl>
       <div><dt>Studying</dt><dd>Computer science at HCC. Planning to transfer to a four-year program.</dd></div>
       <div><dt>Languages</dt><dd>HTML. Dabbling in Python and C.</dd></div>
-      <div class="wide"><dt>Looking for</dt><dd>A part-time internship.</dd></div>
       <div class="wide"><dt>How I work</dt><dd>I have cerebral palsy. I can write code by hand, but typing for hours is physically hard on me. So I design the system, direct AI to write it out, then test and correct it myself.</dd></div>
-      <div class="wide"><dt>Contact</dt><dd><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a></dd></div>
     </dl>
   </section>
 
@@ -696,6 +718,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.conta
 $("sgo").onclick=()=>{const g=GO[P[cur].id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
 $("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
 $("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
+const cOpen=on=>{const p=$("cpanel");p.hidden=!on;$("cbtn").setAttribute("aria-expanded",on);p.style.transform="";if(on){const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<10)p.style.transform=`translateX(${10-r.left}px)`;else if(r.right>W-10)p.style.transform=`translateX(${W-10-r.right}px)`}};
+$("cbtn").onclick=e=>{e.stopPropagation();cOpen($("cpanel").hidden)};
+addEventListener("click",e=>{if(!e.target.closest(".cdrop"))cOpen(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cpanel").hidden){cOpen(false);$("cbtn").focus()}});
 $("mailcopy").onclick=async()=>{const b=$("mailcopy");try{await navigator.clipboard.writeText($("mail").textContent);b.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("mail"));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent="Selected"}setTimeout(()=>{b.textContent="Copy"},1600)};
 // desk views: one thing on the desk at a time
 const VIEWS=[["bench","Experiments"],["bmo","BMO"],["files","NMR + Proofs"],["wall","Wall"],["notebook","Notebook"],["ledger","Project files"]];
