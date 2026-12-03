@@ -1,0 +1,1 @@
+encoderWorker.min.js, decoderWorker.min.js and decoderWorker.min.wasm are from opus-recorder by Chris Rudmin (MIT licence), as shipped with Kyutai's Moshi web client.
