@@ -161,6 +161,16 @@ tr[hidden]{display:none}
 .open{align-self:flex-start;display:inline-flex;gap:9px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:4px 14px 4px 11px;font-size:.86rem;font-weight:500;background:var(--card)}
 .open i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .who{gap:16px!important}
+/* technical detail under a project sheet */
+.how{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+.how summary{cursor:pointer;font-family:var(--display);font-weight:650;font-size:1.1rem;list-style:none;display:inline-flex;align-items:center;gap:10px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;font-family:var(--body);font-weight:500}
+.how[open] summary::before{content:"\2212"}
+.how ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px}
+.how li{font-size:.95rem;line-height:1.5}
+.how li b{font-family:var(--display);font-weight:650}
+@media (max-width:760px){.how ol{grid-template-columns:1fr}}
 /* bands */
 .band{background:var(--card);border-bottom:1px solid var(--line)}
 .mast nav{align-items:center}
@@ -674,7 +684,13 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 const P=[
  {id:"mesh",art:"Overlapping blue ripples",cat:"Job router",name:"Mesh",c:"--p3",state:"Running",
   what:"A router for compute. I give it a job and it sends the job to whichever of my four machines has the right hardware free. It skips any machine that is busy with a game.",
-  facts:[["Machines","M5 Pro 48 GB, RTX 3060 12 GB PC, two GTX 1650 4 GB laptops"],["Routes","Chat, images, video encodes, transcription, shell commands"],["Rule","The PC leaves the pool while I stream"]]},
+  facts:[["Machines","M5 Pro 48 GB, RTX 3060 12 GB PC, two GTX 1650 4 GB laptops"],["Routes","Chat, images, video encodes, transcription, shell commands"],["Rule","The PC leaves the pool while I stream"]],
+  how:[["One address for every model","A small server on the laptop offers a single OpenAI-compatible endpoint. An app asks for a model by size (small, medium, large) or just says “auto”. Every reply carries a header naming the machine that answered."],
+   ["How it picks a machine","For each request it lists the machines that can serve that model and drops any that are offline, in game mode or strained. Of the rest it prefers one that already has the model loaded, and among those the one with the fewest requests in flight. If nothing is loaded, it starts the one used least recently."],
+   ["Models come and go","A model loads the first time it is asked for and unloads after 10 idle minutes. On the 12 GB card the chat model and the image model take turns, because both do not fit at once."],
+   ["Health, every 10 seconds","The router snapshots every machine every 10 seconds. A hardware video-encode session on the PC means I am streaming a game: the PC is marked as gaming within about 10 seconds, new jobs avoid it, and its models unload. It rejoins about 10 seconds after I stop."],
+   ["The governor","A second watcher reads the laptop every 10 seconds and the other machines every 60. A machine that runs hot or short on memory is marked strained for at least 3 minutes and gets no new AI work. Long training runs are paused when fans spin up or the laptop is on battery, and resume after 5 calm minutes."],
+   ["Jobs","A shell job runs one command on the chosen machines at once. A batch job puts many commands in one queue and the machines pull from it, so a fast machine simply takes more. Each job has an id, a state and a log saved to disk, so history survives a restart."]]},
  {id:"garden",art:"Hanging wisteria",cat:"Personal UI",name:"Garden",c:"--p1",state:"Running",
   what:"A personal UI I made. One Mac app with a page for everything I run at home, so I never need a terminal to use it. There is a phone version too.",
   facts:[["Themes","8, plus text size, spacing and corners"],["Phone","Pocket Garden, served from Laptop 1"]]},
@@ -692,7 +708,15 @@ const P=[
   facts:[["Voice model","PersonaPlex 7B with my own trained adapter, public on Hugging Face"],["Voice speed","60.8 ms per frame; real time needs under 80"],["Reply delay","0.47 to 0.62 s after you stop talking"],["Missing","No CAD files and no verified balance firmware yet"]]},
  {id:"painter",art:"Sunset over the sea",cat:"Art model",name:"Painter",c:"--p8",state:"Private",
   what:"A 4-billion-parameter model fine-tuned to write watercolor and ink brush code that paints any prompt. The target is a set of AI-assisted teacher paintings. The test is blind: I pick between the small model and the teacher, and 50% means parity.",
-  facts:[["Base","Qwen3-4B"],["Training","Fine-tune, then loops that paint, get rated and retrain"],["Release","Stays private"]]},
+  facts:[["Base","Qwen3-4B"],["Training","Fine-tune, then loops that paint, get rated and retrain"],["Release","Stays private"]],
+  how:[["Teacher data","The starting point is a set of teacher paintings: about 690 at first, with about 380 more added later. Each one is a prompt, the brush code that paints it, and the rendered picture."],
+   ["Step 1: learn to write the code","Supervised fine-tuning of Qwen3-4B for 1,000 iterations on prompt-to-code pairs. At the start its code rendered only 25 to 42% of the time and a judge scored it 2.4 to 2.7 out of 10, against about 6 for the teacher. I also tried an 8B model, which went from 35% to 60% rendering, and shelved it."],
+   ["Step 2: self-improvement rounds","The model paints 120 prompts four times each, fixes drafts that error, and keeps only the best draft from the top quarter of prompts above a judge score of 3.0. It retrains on those. I kept round 2 and rejected rounds 3 and 4."],
+   ["Step 3: plan, then paint","A larger model wrote a short brief for every teacher painting. The 4B was then trained for another 1,000 iterations to write a plan first and the code second."],
+   ["Step 4: reinforcement learning","Six cycles of 100 GRPO steps. The reward is a mix: 40 for winning a head-to-head judged against its siblings, 20 for craft, 25 for my taste model, 5 for diversity and 10 base. It only became stable with a low learning rate (3e-6), the painter itself as the reference to stay close to, a collapse watchdog, and a 40-prompt check between cycles. An earlier reward design collapsed."],
+   ["A model of my own taste","I rated pairs of paintings, and a small model was fitted to those ratings on top of image embeddings (SigLIP with a Bradley-Terry head). It picks the painting I prefer 68% of the time. A general vision-model judge manages 54%, barely better than a coin."],
+   ["What I found checking the reward","Across 1,063 paintings, the judge’s preference score and its craft score moved together almost perfectly (r = 0.94), so craft was adding little. My taste model is the more accurate signal but carried the least weight. The next version shifts weight from craft to taste."],
+   ["Where it runs","Training on the laptop. The judge, a vision model, on the 3060. Rendering in headless browsers on the two old laptops. The mesh router ties them together."]]},
  {id:"nmr",art:"A spiral of grey petals",cat:"Benchmark and proofs",name:"NMR + Proofs",c:"--p6",state:"Complete research so far",
   what:"New Math Reasoning asks one question: can a model invent mathematics that holds up, is sharp, and is new? A computer check tries to break each idea first, then a judge scores it. Alongside the benchmark sit the three pieces of mathematics that came out of it: two proofs and the murmurations pilot.",
   facts:[["Proof 1","A reciprocity law for a double Dedekind sum"],["Proof 2","The cusp derivative of a trace family is ζ(−1)"],["Pilots","Knots: the slope follows a Fourier mode of the signature. Murmurations: a per-curve amplitude law"],["Benchmark","391 conjectures from 8 models across 54 fields; 190 passed the check; none reached rung 2"],["Long runs","A Fable run places itself at rung 3, not yet judged blind"]]},
@@ -718,7 +742,8 @@ function show(id,push){
   const pb=$("prints").children[cur],sc=$("prints").parentElement;
   if(pb&&push)sc.scrollTo({left:pb.offsetLeft-sc.clientWidth/2+pb.clientWidth/2,behavior:"smooth"});
   $("sheet").innerHTML=`<div><span class="mono">${p.cat}</span><h3>${p.name}</h3><p>${p.what}</p><span class="chip">${p.state}</span>${GO[p.id]?`<button type="button" class="go" data-go="${p.id}">${GO[p.id][2]}</button>`:""}</div>
-   <div><dl>${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div>`;
+   <div><dl>${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div>`+
+   (p.how?`<details class="how"><summary>How it works, in detail</summary><ol>${p.how.map(h=>`<li><b>${h[0]}.</b> ${h[1]}</li>`).join("")}</ol></details>`:"");
   if(push){try{history.replaceState(null,"","#"+p.id)}catch(e){}}
 }
 P.forEach(p=>{const b=el("button",{className:"print",type:"button"},`<img src="art/${p.id}.jpg" alt="${p.art}" width="420" height="420"><div><span class="mono">${p.cat}</span><strong>${p.name}</strong></div>`);
