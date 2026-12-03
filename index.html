@@ -111,6 +111,19 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 tr[hidden]{display:none}
 .page li a{font-weight:500;text-underline-offset:3px}
 @media (max-width:620px){.hello{grid-template-columns:1fr!important;padding-block:30px}.say p{font-size:1.08rem}.print{width:180px!important}}
+/* at a glance: the ten-second version for an admissions reader or recruiter */
+.glance{padding-block:0 18px}
+.glance dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:8px 24px}
+.glance dl>div{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+.glance dl>div:nth-child(-n+2){border-top:0}
+.glance .wide{grid-column:1/-1}
+.glance dt{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.glance dd{margin:0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.glance .wide dd{max-width:52em}
+.mail{font-weight:700;user-select:all}
+#mailcopy{border:1.5px solid var(--ink);background:transparent;border-radius:99px;padding:2px 12px;font-size:.84rem}
+.glance a{font-weight:500;text-underline-offset:3px}
+@media (max-width:700px){.glance dl{grid-template-columns:1fr;padding:6px 16px}.glance dl>div{grid-template-columns:1fr;gap:2px}.glance dl>div:nth-child(2){border-top:1px solid var(--line)}}
 /* bands */
 .band{background:var(--card);border-bottom:1px solid var(--line)}
 .mast nav{align-items:center}
@@ -324,7 +337,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 <div class="band"><div class="wrap">
   <header class="mast">
     <b>Chad Rothstein</b>
-    <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><a href="#elsewhere">Elsewhere</a><a class="pill" href="#bench">Go to the desk</a></nav>
+    <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><a href="#contact">Contact</a><a class="pill" href="#bench">Go to the desk</a></nav>
   </header>
 </div></div>
 <div class="wrap">
@@ -344,6 +357,15 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
       <p class="golinks"><a href="#bench">Try something on the desk →</a><a href="#notebook">A bit about me →</a></p>
     </div>
   </div>
+
+  <section id="contact" class="glance" aria-label="At a glance">
+    <dl>
+      <div><dt>Studying</dt><dd>Computer science at HCC. Planning to transfer to a four-year program.</dd></div>
+      <div><dt>Languages</dt><dd>C, Python and HTML.</dd></div>
+      <div class="wide"><dt>How I work</dt><dd>I have cerebral palsy. I can write code by hand, but typing for hours is physically hard on me. So I design the system, direct AI to write it out, then test and correct it myself.</dd></div>
+      <div class="wide"><dt>Contact</dt><dd><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a></dd></div>
+    </dl>
+  </section>
 
   <section id="shelf">
     <div class="head row">
@@ -595,7 +617,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 
 </div></div></div>
 <div class="wrap">
-  <footer><span>Chad Rothstein</span><span class="find"><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a><a href="https://github.com/anoynomou/PROJECT-BMO">BMO robot repo ↗</a></span></footer>
+  <footer><span>Chad Rothstein · chadrothstein5@gmail.com</span><span class="find"><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a><a href="https://github.com/anoynomou/PROJECT-BMO">BMO robot repo ↗</a></span></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -673,6 +695,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.conta
 $("sgo").onclick=()=>{const g=GO[P[cur].id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
 $("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
 $("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
+$("mailcopy").onclick=async()=>{const b=$("mailcopy");try{await navigator.clipboard.writeText($("mail").textContent);b.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("mail"));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent="Selected"}setTimeout(()=>{b.textContent="Copy"},1600)};
 // desk views: one thing on the desk at a time
 const VIEWS=[["bench","Experiments"],["bmo","BMO"],["files","NMR + Proofs"],["wall","Wall"],["notebook","Notebook"],["ledger","Project files"]];
 function view(id,scroll){
@@ -864,7 +887,7 @@ $("rclose").onclick=()=>{$("reader").hidden=true;$("desk").scrollIntoView()};
 
 // notebook
 const T=[
- {n:"How I work",h:"I build things to see if they work.",p:"It starts with an idea. I write out the pieces and design the systems I think the idea needs. Then I ask AI for a physical version of what I have in mind: something real I can run. From there I iterate, changing it and running it again until it does what I pictured. That gives me my data, and the data becomes a paper or a published result.",l:[]},
+ {n:"How I work",h:"I build things to see if they work.",p:"It starts with an idea. I write out the pieces and design the systems I think the idea needs. Then I ask AI for a physical version of what I have in mind: something real I can run. From there I iterate, changing it and running it again until it does what I pictured. That gives me my data, and the data becomes a paper or a published result.</p><p>I have cerebral palsy. I know C, Python and HTML, and I can write code by hand, but typing for hours is physically hard on me. Directing AI to do the typing is how I get to build at the speed I think.",l:[]},
  {n:"The machines",h:"Old hardware, kept alive.",p:"I want this kind of work to be something ordinary people can run at home without wrecking their computers. I killed one laptop’s hard drive with bulk copies and learned to check drive health first. A governor now watches heat and memory, and new jobs wait when a machine is strained.",l:[["Laptop","M5 Pro, 48 GB"],["Gaming PC","RTX 3060, 12 GB"],["Two old laptops","GTX 1650, 4 GB each"]]},
  {n:"Elsewhere",h:"Letters & links",p:"Where the code and the models live.",l:[["GitHub","chadrothstein5-jpg ↗","https://github.com/chadrothstein5-jpg"],["Hugging Face","chad22 ↗","https://huggingface.co/chad22"],["BMO robot repo","anoynomou/PROJECT-BMO ↗","https://github.com/anoynomou/PROJECT-BMO"]]},
  {n:"Off the clock",h:"Off the clock",p:"Games, mostly, and sometimes streaming them.",l:[["Phantom Blade Zero","running on the Mac at a steady 60"],["Starfield","an 81-mod pack I put together"],["Twitch","Just Chatting and gaming scenes in OBS"]]}];
