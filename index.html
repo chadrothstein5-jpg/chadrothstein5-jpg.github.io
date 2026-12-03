@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chad Rothstein's Shelf</title>
+<meta name="description" content="Chad Rothstein: tools that run at home on hardware I already own, a hand-written neural network, a voice model, and a benchmark for new mathematics.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Layout: a workshop wall. A shelf of project prints you pick from, a bench with two things to try, a tabbed notebook, then a plain ledger of what is finished and what is not. */
+:root{
+  --paper:#eef1f7; --paper-2:#e3e8f2; --card:#fbfcfe; --ink:#1c2540; --ink-2:#4d5674; --line:#c5cce0;
+  --accent:#3f55c4; --wood:#b48a63; --wood-2:#8d6846; --grid:rgba(28,37,64,.055);
+  --p1:#d7deec; --p2:#e2dcf6; --p3:#d3e4f8; --p4:#f8eab8; --p5:#f5d5dd; --p6:#eadfce; --p7:#d9dcf9; --p8:#e9d8f0;
+  --bar:#7d8bbd; --bar-me:#3f55c4; --room:#1c2540; --room-ink:#f3f1e8;
+  --display:"Bricolage Grotesque","Avenir Next",Arial,sans-serif;
+  --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#141928; --paper-2:#1b2236; --card:#1f2740; --ink:#e9ecf7; --ink-2:#a6aeca; --line:#353f60;
+  --accent:#9fb0ff; --wood:#7a5a3f; --wood-2:#59402b; --grid:rgba(233,236,247,.04);
+  --p1:#2f3b55; --p2:#3d3566; --p3:#274463; --p4:#57491c; --p5:#5a2f3c; --p6:#4a4033; --p7:#333a6e; --p8:#4a3560;
+  --bar:#6f7cae; --bar-me:#9fb0ff; --room:#0c101c; --room-ink:#f3f1e8; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#141928; --paper-2:#1b2236; --card:#1f2740; --ink:#e9ecf7; --ink-2:#a6aeca; --line:#353f60;
+  --accent:#9fb0ff; --wood:#7a5a3f; --wood-2:#59402b; --grid:rgba(233,236,247,.04);
+  --p1:#2f3b55; --p2:#3d3566; --p3:#274463; --p4:#57491c; --p5:#5a2f3c; --p6:#4a4033; --p7:#333a6e; --p8:#4a3560;
+  --bar:#6f7cae; --bar-me:#9fb0ff; --room:#0c101c; --room-ink:#f3f1e8; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+
+.mast{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+.mast b{font-family:var(--display);font-weight:750;font-size:1.25rem}
+.mast nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+.mast nav a{text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
+.mast nav a:hover{border-color:var(--accent)}
+
+.hello{display:grid;grid-template-columns:1fr 1.15fr;gap:28px 56px;align-items:center;padding-block:44px 52px}
+.hello h1{font-size:clamp(2.6rem,7vw,4.2rem);font-weight:750}
+.hello div{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hello p{max-width:34em}
+
+section{padding-block:34px}
+.head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+.head h2{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:650}
+.head p{color:var(--ink-2);max-width:40em}
+
+/* hero live tile, direct buttons, one experiment at a time */
+.hello{grid-template-columns:1.3fr minmax(0,300px)!important;align-items:center}
+.hello h1{margin-bottom:6px}
+.live{display:flex;flex-direction:column;gap:10px;text-decoration:none;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;box-shadow:5px 6px 0 rgba(28,37,64,.12)}
+.live canvas{width:100%;height:auto;aspect-ratio:1;background:var(--paper-2);border-radius:3px;display:block}
+.live span{font-size:.88rem;line-height:1.4}
+.go{align-self:flex-start;background:var(--ink);color:var(--paper);border:0;border-radius:99px;padding:8px 17px;font-weight:700;font-size:.95rem}
+[data-x][hidden],.view[hidden]{display:none!important}
+.bench{grid-template-columns:minmax(0,1fr)!important}
+.bench>.toy:not(.wide){max-width:620px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+.find{display:flex;flex-wrap:wrap;gap:6px 20px}
+.mast nav a[href^="http"]{font-weight:500}
+
+/* pass 2: closer to the reference's proportions */
+.hello{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:30px 60px;padding-block:64px 58px;align-items:center}
+.who{display:flex;flex-direction:column;gap:22px}.who .live{max-width:250px}
+.say{display:flex;flex-direction:column;gap:16px}.say p{font-size:1.24rem;line-height:1.5;max-width:26em}
+.say .golinks{flex-direction:column;align-items:flex-start;gap:14px;font-size:1rem;margin-top:6px}.say .golinks a{font-size:1.02rem}
+.head.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px}
+@media (max-width:560px){.head.row{grid-template-columns:1fr}}
+.head.row>div{flex:0 1 auto;min-width:0}
+/* print index: a pill that grows sideways into a wheel of prints */
+.pindex{position:relative;justify-self:end;align-self:start;width:158px;height:42px;margin-top:-3px}
+#pishell{position:absolute;right:0;top:0;height:42px;display:flex;align-items:center;max-width:158px;overflow:hidden;z-index:20;
+  border:1.5px solid var(--ink);border-radius:99px;background:var(--card);transition:max-width .32s ease,box-shadow .2s}
+#pishell.open{box-shadow:4px 5px 0 rgba(28,37,64,.16)}
+#pibtn{flex:none;border:0;background:transparent;height:100%;padding:0 18px;font-weight:500;display:flex;gap:9px;align-items:center;white-space:nowrap}
+#pibtn span{font-size:.8rem;transition:transform .2s}
+#pibtn[aria-expanded="true"] span{transform:rotate(180deg)}
+#pilist{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none;height:100%;position:relative;
+  overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x proximity;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#pilist::-webkit-scrollbar{display:none}
+#pilist::before,#pilist::after{content:"";flex:none;width:42%}
+#pilist[hidden]{display:none}
+#pilist li{flex:none;display:flex;align-items:center;gap:8px;padding:4px 13px 4px 4px;border-radius:99px;cursor:pointer;scroll-snap-align:center;white-space:nowrap;transform-origin:center;will-change:transform,opacity}
+#pilist li[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+#pilist img{width:28px;height:28px;object-fit:cover;border-radius:50%;display:block}
+#pilist b{font-family:var(--display);font-weight:650;font-size:.98rem}
+@media (max-width:560px){.pindex{justify-self:start}#pishell{right:auto;left:0;flex-direction:row-reverse}}
+.shelf-scroll{padding:26px 4px 0;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.shelf{gap:6px;padding:0 26px}
+.print{width:226px!important;box-shadow:0 1px 0 rgba(0,0,0,.14),6px 8px 0 rgba(28,37,64,.13)!important}
+.print:nth-child(odd){transform:rotate(-1.3deg)}.print:nth-child(even){transform:rotate(1.1deg) translateY(4px)}
+.print:nth-child(n):hover{transform:translateY(-8px)}
+.print:nth-child(n)[aria-pressed="true"]{transform:translateY(-16px);z-index:2}
+.print div{min-height:86px;padding:13px 15px 15px}.print strong{font-size:1.3rem}
+.sgo{width:auto!important;height:auto!important;border-radius:99px!important;padding:10px 22px;background:var(--ink)!important;color:var(--paper);font-weight:700;font-size:1rem!important;border:0!important}
+tr[hidden]{display:none}
+.page li a{font-weight:500;text-underline-offset:3px}
+@media (max-width:620px){.hello{grid-template-columns:1fr!important;padding-block:30px}.say p{font-size:1.08rem}.print{width:180px!important}}
+/* bands */
+.band{background:var(--card);border-bottom:1px solid var(--line)}
+.mast nav{align-items:center}
+.pill{border:1.5px solid var(--ink)!important;border-radius:99px;padding:6px 15px;font-weight:700!important;box-shadow:0 2px 0 var(--ink)}
+.golinks{display:flex;flex-wrap:wrap;gap:8px 24px}
+.golinks a{font-weight:700;text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px}
+.shelfnav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:22px}
+.shelfnav button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);font-size:1.05rem}
+/* the desk: a wood top with one sheet on it; the sheet's tabs swap what is lying there */
+.desk{background-color:var(--wood-2);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 132px),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 7px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 29px);padding-block:34px;margin-top:38px}
+.pad{background:var(--paper-2);border-radius:8px;padding:24px 30px 30px;box-shadow:0 3px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.28)}
+.deskbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.deskbar>a{font-weight:700;text-decoration:none}
+.deskbar nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.deskbar button{background:none;border:0;border-bottom:2px solid transparent;padding:2px 0;font-weight:700}
+.deskbar button[aria-pressed="true"]{border-color:var(--ink)}
+.view[hidden]{display:none}
+.pad section{padding-block:26px 6px}
+@media (max-width:760px){.pad{padding:16px}}
+/* shelf */
+.shelf-scroll{overflow-x:auto;padding:14px 4px 0}
+.shelf{display:flex;gap:18px;align-items:flex-end;width:max-content;padding:0 10px}
+.print img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.print div{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;min-height:74px}
+.credit{font-size:.86rem;color:var(--ink-2);margin-top:10px;max-width:46em}
+.print{width:178px;flex:none;border:0;border-radius:3px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;
+  box-shadow:0 1px 0 rgba(0,0,0,.12),4px 6px 0 rgba(28,37,64,.10);transition:transform .16s ease}
+.print:hover{transform:translateY(-6px)}
+.print[aria-pressed="true"]{transform:translateY(-12px);outline:2px solid var(--ink);outline-offset:-2px}
+.print strong{font-family:var(--display);font-weight:750;font-size:1.12rem;line-height:1.1}
+.plank{height:14px;background:var(--wood);border-bottom:5px solid var(--wood-2);border-radius:2px;margin-top:-2px}
+.sheet{margin-top:26px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:26px;display:grid;grid-template-columns:1.2fr 1fr;gap:22px 40px}
+.sheet>div{min-width:0;display:flex;flex-direction:column;gap:12px}
+.sheet h3{font-size:1.9rem;font-weight:650}
+.sheet dl{margin:0;display:grid;gap:0}
+.sheet dl div{display:grid;grid-template-columns:8.5em 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.sheet dt{font-family:var(--mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);padding-top:3px}
+.sheet dd{margin:0;font-variant-numeric:tabular-nums}
+.chip{align-self:flex-start;font-family:var(--mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:99px;padding:3px 11px}
+
+/* bench */
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.toy{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.toy h3{font-size:1.45rem;font-weight:650}
+.toy p{color:var(--ink-2);font-size:.95rem}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{background:transparent;border:1.5px solid var(--ink);border-radius:99px;padding:5px 13px;font-size:.92rem;font-weight:500}
+.pills button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.rack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1.5px dashed var(--line);border-radius:5px;padding:11px 12px;display:flex;flex-direction:column;gap:2px;min-height:86px;opacity:.55;transition:opacity .15s,background .15s}
+.box b{font-family:var(--display);font-weight:650}
+.box small{font-size:.8rem;color:var(--ink-2)}
+.box.on{opacity:1;border:1.5px solid var(--ink);background:var(--p4)}
+.box.away{opacity:1;border-style:dotted;background:var(--paper-2)}
+.box em{font-style:normal;font-size:.86rem;font-weight:500}
+label.sw{display:flex;gap:9px;align-items:center;font-size:.92rem}
+.bars{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:1fr;gap:3px}
+.row span{font-size:.86rem;display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.row i{display:block;height:13px;border-radius:0 3px 3px 0;background:var(--bar);min-width:2px;transition:width .35s ease}
+.row.me i{background:var(--bar-me)}
+.row.me span{font-weight:700}
+.note{border-left:3px solid var(--accent);padding-left:12px;color:var(--ink);font-size:.95rem}
+
+/* files */
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.file{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.file h3{font-size:1.25rem;font-weight:650}
+.file p{font-size:.94rem}
+.file code{font-family:var(--mono);font-size:.84rem;background:var(--paper-2);border-radius:4px;padding:8px 10px;display:block;overflow-x:auto;white-space:nowrap}
+.file .by{color:var(--ink-2);font-size:.86rem}
+.file button{margin-top:auto;align-self:flex-start;background:var(--ink);color:var(--paper);border:0;border-radius:99px;padding:7px 15px;font-weight:500;font-size:.92rem}
+.reader{margin-top:20px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:26px;overflow-wrap:anywhere}
+.reader .bar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.reader .bar button{background:transparent;border:1.5px solid var(--ink);border-radius:99px;padding:4px 13px;font-size:.9rem}
+.md{max-width:46em;font-size:.97rem}
+.md h1{font-size:1.7rem;margin:.2em 0 .6em}.md h2{font-size:1.3rem;margin:1.6em 0 .5em}.md h3{font-size:1.08rem;margin:1.3em 0 .4em}
+.md p,.md ul,.md ol{margin:0 0 .8em}.md li{margin-bottom:.25em}
+.md code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:1px 4px;border-radius:3px}
+.md pre{overflow-x:auto;background:var(--paper-2);padding:12px;border-radius:5px}.md pre code{background:none;padding:0}
+.md table{min-width:0;font-size:.88rem;display:block;overflow-x:auto}.md td:first-child{font-weight:400;white-space:normal}.md td:nth-child(2){white-space:normal}
+.md th,.md td{padding:6px 10px}
+@media (max-width:860px){.files{grid-template-columns:1fr}.reader{padding:16px}}
+/* game */
+.toy.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:26px;align-items:start}
+.toy.wide>div{display:flex;flex-direction:column;gap:13px;min-width:0}
+#cv{width:100%;aspect-ratio:1;border:2px solid var(--ink);border-radius:5px;background:var(--paper-2);display:block;touch-action:none}
+.stats{display:flex;gap:26px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stats div{display:flex;flex-direction:column}.stats b{font-family:var(--display);font-size:1.7rem;line-height:1.1}
+.hands{display:flex;gap:10px}.hands button{flex:1;border:1.5px solid var(--ink);background:var(--p4);border-radius:6px;padding:12px;font-size:1.2rem;font-weight:700;touch-action:none;user-select:none}
+/* evo */
+.pop{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;aspect-ratio:1;width:100%}
+.pop i{border-radius:3px;background:var(--p3);border:1.5px solid var(--ink)}
+.pop i.rich{background:var(--p8)}
+.pop i.dead{background:transparent;border-style:dashed;opacity:.4}
+#ecv{width:100%;height:auto;display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--ink-2)}
+.key i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* bmo: its own room, dark in both themes, so it reads as a different place from the paper pages */
+.bmo{background:var(--room);color:var(--room-ink);border-radius:10px;padding:34px;display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:34px;align-items:center}
+.face{display:block;width:100%;height:auto;border:4px solid var(--room-ink);border-radius:14px}
+.bmo>div{display:flex;flex-direction:column;gap:13px;min-width:0}
+.bmo h2{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:650}
+.bmo p{max-width:36em}
+.bmo ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.bmo li{border:1.5px solid var(--room-ink);border-radius:99px;padding:3px 12px;font-size:.88rem}
+.enter{align-self:flex-start;background:var(--room-ink);color:var(--room);border-radius:99px;padding:12px 24px;font-family:var(--display);font-weight:750;font-size:1.15rem;text-decoration:none}
+.enter:hover{transform:translateY(-2px)}
+.bmo small{opacity:.75;font-size:.86rem}
+@media (max-width:760px){.bmo{grid-template-columns:1fr;padding:22px}.face{max-width:220px}}
+/* nmr */
+.nmr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.nmrcard{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nmrcard h3{font-size:1.3rem;font-weight:650}
+.steps{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.weights{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;font-size:.84rem}
+.weights span{padding:9px 10px;min-width:0;border-right:1.5px solid var(--ink);line-height:1.25}
+.weights span:last-child{border-right:0}
+.weights b{display:block;font-family:var(--display);font-size:1.35rem}
+.rungs{list-style:none;margin:0;padding:0;font-size:.95rem}
+.rungs li{display:grid;grid-template-columns:2.2em 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);align-items:baseline}
+.rungs b{font-family:var(--display);font-size:1.2rem}
+.nmrt{min-width:700px}
+.longt td:not(:first-child),.longt th:not(:first-child){text-align:left;white-space:normal}
+.longt td:first-child{min-width:12em}.nmrt td:not(:first-child),.nmrt th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nmrt td:first-child{white-space:normal;font-weight:500;min-width:13.5em}
+.nmrt th,.nmrt td{padding:9px 12px}
+.finds{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:.96rem;max-width:46em}
+.nmrcard .by{color:var(--ink-2);font-size:.86rem}
+@media (max-width:760px){.nmr{grid-template-columns:1fr}.nmrcard{padding:16px}}
+/* centred desk, like the reference */
+[data-n][hidden]{display:none!important}
+.pad .head{align-items:center;text-align:center}
+.pad .head p{margin-inline:auto}
+.pad .pills#xpick,.pad .pills#npick,.pad .pills#lfilter{justify-content:center}
+#npick{margin:0 0 20px}
+.bench>.toy{margin-inline:auto;width:100%}
+.bench>.toy.wide{max-width:900px}
+.nmrcard,.nmr,.files[data-n]{max-width:900px;margin-inline:auto;width:100%}
+.nmrcard[data-n]{margin-top:0!important}
+.fable{background:var(--paper-2);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:.96rem}
+.fable p{max-width:44em}
+.lead{font-size:1rem;max-width:44em;color:var(--ink-2)}
+.feat{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:var(--room);color:var(--room-ink);border-radius:8px;padding:22px 24px;margin-top:4px}
+.feat .rung{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border:2px solid var(--room-ink);border-radius:50%}
+.feat .rung b{font-family:var(--display);font-size:2.6rem;line-height:1}
+.feat .mono{color:inherit;opacity:.75}
+.feat h4{font-family:var(--display);font-size:1.45rem;font-weight:650;margin:4px 0 10px;line-height:1.1}
+.feat dl{margin:0;display:grid;gap:8px}
+.feat dl div{display:grid;grid-template-columns:5em 1fr;gap:12px}
+.feat dt{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;opacity:.75;padding-top:3px}
+.feat dd{margin:0;font-size:.95rem}
+.runs{list-style:none;margin:0;padding:0}
+.runs li{display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.runs li>div:first-child{display:flex;flex-direction:column}
+.runs li>div:first-child b{font-family:var(--display);font-weight:650;font-size:1.05rem}
+.runs small{font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.marks{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.marks span{border:1.5px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:.84rem;white-space:nowrap}
+.marks span b{font-family:var(--display);font-size:1rem;margin-left:4px}
+.marks .j{background:var(--ink);color:var(--paper)}
+.runs p{grid-column:1/-1;font-size:.9rem;color:var(--ink-2)}
+@media (max-width:620px){.feat{grid-template-columns:1fr;padding:18px}.feat .rung{width:76px;height:76px}.feat .rung b{font-size:2rem}.feat dl div{grid-template-columns:1fr;gap:0}.runs li{grid-template-columns:1fr}.marks{justify-content:flex-start}}
+.nmrcard .tbl{width:100%;min-width:0;align-self:stretch}
+.nmrt{min-width:600px!important}
+.nmrt.longt td:not(:first-child),.nmrt.longt th:not(:first-child){text-align:left;white-space:normal}
+.nmrt.longt td:first-child{min-width:11em}
+.files[data-n]{grid-template-columns:minmax(0,1fr)!important;max-width:640px}
+.cmp,.hang,.tbl,.page,.bmo{max-width:900px;margin-inline:auto}
+.tabs{justify-content:center;padding-left:0;max-width:900px;margin-inline:auto}
+.pad .credit{text-align:center;margin-inline:auto}
+.deskbar{justify-content:center;gap:10px 28px}
+/* wall */
+.cmp{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cmp img{display:block;width:100%;height:auto;border-radius:3px}
+.cmp .tall{max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:4px}
+.hang{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.hands[hidden]{display:none}
+.hang figure{min-width:0;margin:0;background:var(--card);padding:8px 8px 10px;box-shadow:3px 4px 0 rgba(28,37,64,.10);display:flex;flex-direction:column;gap:6px}
+.hang img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.hang figcaption{font-size:.82rem;color:var(--ink-2)}
+.talk{display:inline-block;background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 17px;font-weight:700;text-decoration:none}
+.out{font-weight:700;text-decoration-color:var(--accent);text-underline-offset:3px}
+@media (max-width:760px){.toy.wide{grid-template-columns:1fr}.hang{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* notebook */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding-left:10px}
+.tabs button{border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;padding:7px 15px;font-weight:500;font-size:.93rem;background:var(--paper-2)}
+.tabs button:nth-child(1){background:var(--p5)}.tabs button:nth-child(2){background:var(--p3)}.tabs button:nth-child(3){background:var(--p4)}.tabs button:nth-child(4){background:var(--p2)}
+.tabs button[aria-selected="true"]{text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.page{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.page h3{font-size:1.7rem;font-weight:650}
+.page p{max-width:38em}
+.page ul{list-style:none;margin:6px 0 0;padding:0;max-width:38em}
+.page li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page li span{color:var(--ink-2);font-size:.92rem}
+
+/* ledger */
+.tbl{overflow-x:auto;background:var(--card);border:2px solid var(--ink);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+td:nth-child(2){white-space:nowrap}
+
+footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px solid var(--line);margin-top:26px}
+@media (max-width:760px){.hello,.sheet,.bench{grid-template-columns:1fr}.hello{padding-block:22px 30px}.sheet,.toy,.page{padding:18px}.sheet dl div{grid-template-columns:1fr;gap:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="band"><div class="wrap">
+  <header class="mast">
+    <b>Chad Rothstein</b>
+    <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><a href="#elsewhere">Elsewhere</a><a class="pill" href="#bench">Go to the desk</a></nav>
+  </header>
+</div></div>
+<div class="wrap">
+
+  <div class="hello">
+    <div class="who">
+      <h1>Hi, I’m Chad.</h1>
+      <a class="live" href="#bench" aria-label="Open the live Breakout network on the desk">
+        <canvas id="hcv" width="360" height="360"></canvas>
+        <span><b>Playing right now:</b> a neural network I wrote by hand. No training.</span>
+      </a>
+    </div>
+    <div class="say">
+      <p>I build tools that run at home, on hardware I already own: a laptop, a gaming PC and two old GTX 1650 laptops, with a router that sends each job to the right one.</p>
+      <p>I’m currently in college at HCC studying computer science.</p>
+      <p>This is a shelf of what I’ve made so far, with the numbers I measured!</p>
+      <p class="golinks"><a href="#bench">Try something on the desk →</a><a href="#notebook">A bit about me →</a></p>
+    </div>
+  </div>
+
+  <section id="shelf">
+    <div class="head row">
+      <div><h2>The project shelf</h2>
+      <p>Slide along the shelf. Pick a print to read it.</p></div>
+      <div class="pindex"><div id="pishell"><ul id="pilist" role="listbox" aria-label="All prints" aria-orientation="horizontal" hidden></ul><button type="button" id="pibtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="pilist">Print index <span aria-hidden="true">◂</span></button></div></div>
+    </div>
+    <div class="shelf-scroll"><div class="shelf" id="prints"></div></div>
+    <div class="plank"></div>
+    <div class="shelfnav"><button type="button" id="sprev" aria-label="Previous print">←</button><button type="button" id="sgo" class="sgo"></button><button type="button" id="snext" aria-label="Next print">→</button></div>
+    <p class="mono" id="scount" style="text-align:center;margin-top:8px"></p>
+    <p class="credit">The art on the prints comes from my Painter project. These are AI-assisted teacher paintings from the set I rated “love”. They are what the small model is trained to match.</p>
+    <article class="sheet" id="sheet" aria-live="polite"></article>
+  </section>
+
+</div>
+<div class="desk" id="desk"><div class="wrap"><div class="pad">
+  <div class="deskbar"><a href="#shelf">← Back to shelf</a><nav id="deskbar" aria-label="On the desk"></nav></div>
+  <section id="bench" class="view">
+    <div class="head">
+      <h2>The workbench</h2>
+      <p>A paddle, a hundred agents, four machines and three tries. Here’s what I did with them.</p>
+      <div class="pills" id="xpick" style="margin-top:8px"></div>
+    </div>
+    <div class="bench">
+      <div class="toy wide" data-x="game">
+        <canvas id="cv" width="600" height="600" aria-label="Breakout game board"></canvas>
+        <div>
+          <span class="mono">Live · the real network</span>
+          <h3>Watch it play</h3>
+          <p>This is the actual hand-written network, running in your browser: 2,077 weights that are not zero, each one typed in on purpose. It reads the board and picks left, right or stay.</p>
+          <div class="stats"><div><b id="gs">0</b><span class="mono">Score</span></div><div><b id="gb">0</b><span class="mono">Best</span></div><div><b id="gn">0</b><span class="mono">Games</span></div></div>
+          <div class="pills" id="gmode"><button type="button" data-m="net" aria-pressed="true">Network plays</button><button type="button" data-m="you" aria-pressed="false">You play</button><button type="button" id="gpause">Pause</button></div>
+          <div class="pills" id="gspeed"><button type="button" data-t="110" aria-pressed="true">Slow</button><button type="button" data-t="35" aria-pressed="false">Fast</button><button type="button" data-t="4" aria-pressed="false">Blur</button></div>
+          <div class="hands" id="hands" hidden><button type="button" data-a="1" aria-label="Move left">←</button><button type="button" data-a="3" aria-label="Move right">→</button></div>
+          <label class="sw" for="sticky"><input type="checkbox" id="sticky" checked> Sticky controls: one move in ten repeats the last one</label>
+          <p class="note" id="gnote">With sticky controls on, this is how it was scored. Turn them off and it stops losing the ball.</p>
+        </div>
+      </div>
+      <div class="toy wide" data-x="evo">
+        <div>
+          <div class="pop" id="pop" aria-label="One hundred agents"></div>
+          <div class="key"><span><i style="background:var(--p3)"></i>Survived</span><span><i style="background:var(--p8)"></i>Earned $8 or more</span><span><i style="border-style:dashed;opacity:.5"></i>Culled</span></div>
+        </div>
+        <div>
+          <span class="mono">Live · Evo</span>
+          <h3>Watch a hundred agents evolve</h3>
+          <p>Each square is an agent working a made-up gig market. Any agent that earns under $3.92 a day is culled. The survivors stay, and the best of them seed mutated copies to refill the hundred. This is my Evo code, ported to run here.</p>
+          <div class="stats"><div><b id="eg">0</b><span class="mono">Generation</span></div><div><b id="es">0</b><span class="mono">Survived</span></div><div><b id="em">$0</b><span class="mono">Mean a day</span></div></div>
+          <div class="pills"><button type="button" id="erun">Run</button><button type="button" id="estep">One generation</button><button type="button" id="enew">Start over</button></div>
+          <canvas id="ecv" width="600" height="230" aria-label="Mean earnings per generation"></canvas>
+          <span class="mono">What the fittest agent chases</span>
+          <div class="bars" id="ebest"></div>
+        </div>
+      </div>
+      <div class="toy" data-x="router">
+        <span class="mono">Mesh</span>
+        <h3>Who takes the job?</h3>
+        <p>Pick a job and see where the router sends it.</p>
+        <div class="pills" id="jobs"></div>
+        <div class="rack" id="rack"></div>
+        <label class="sw" for="stream"><input type="checkbox" id="stream"> I’m streaming a game on the PC</label>
+        <p class="note" id="jobnote"></p>
+      </div>
+      <div class="toy" data-x="tries">
+        <span class="mono">Weight-space programming</span>
+        <h3>A network written by hand</h3>
+        <p>Breakout scores over 1,000 games. No training: every weight was typed in. Step through my three tries.</p>
+        <div class="pills" id="vers"></div>
+        <div class="bars" id="bars"></div>
+        <p class="note" id="vernote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="bmo" class="view">
+    <div class="bmo">
+      <svg class="face" viewBox="0 0 320 240" role="img" aria-label="BMO's happy face, as the robot draws it"><rect width="320" height="240" fill="#a3e4c9"/><circle cx="96" cy="96" r="9" fill="#141414"/><circle cx="224" cy="96" r="9" fill="#141414"/><path d="M197.6 166.8 A40 25 0 0 1 122.4 166.8" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/></svg>
+      <div>
+        <span class="mono" style="color:inherit;opacity:.75">A separate room</span>
+        <h2>Talk to BMO</h2>
+        <p>BMO is a voice model I trained. It listens and talks at the same time, like a person does. This opens BMO in its own page, away from the rest of this site, and asks for your microphone.</p>
+        <a class="enter" href="https://chads-macbook-pro.tail874af4.ts.net:8443/">Enter BMO’s room ↗</a>
+        <small>BMO runs on my own computer. If the page will not load, BMO is asleep. If it says BMO is talking to someone, try again in a minute.</small>
+      </div>
+    </div>
+    <div class="files" style="margin-top:20px;grid-template-columns:minmax(0,1fr)">
+      <div class="file">
+        <span class="mono">How it was trained</span>
+        <h3>Teaching BMO to stop talking</h3>
+        <p>BMO’s voice is PersonaPlex, a 7B speech model that listens while it talks, with small adapters I trained on the 3060. The first voice adapter sounded right but talked straight through you. So I spliced clips: BMO in the middle of a line, with another character’s real line cut in on top. Training on 29 of those, plus 8 turn-taking scenes, rewards going quiet and answering once the other voice stops.</p>
+        <code>listening score 0.483 → 0.670</code>
+        <p class="by">That run ended at step 30 when the PC lost power. Twenty generations later, the adapter that runs today has the voice built in.</p>
+        <p><a class="out" href="https://huggingface.co/chad22/bmo-voice-model">Download the model on Hugging Face ↗</a></p>
+        <p class="by">Licence: CC BY-NC 4.0. There is also a <a href="https://github.com/anoynomou/PROJECT-BMO/tree/main/ai-code/voice-model">copy on GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="files" class="view">
+    <div class="head">
+      <h2>NMR + Proofs</h2>
+      <p>NMR, New Math Reasoning, is my benchmark for one question: can a model invent mathematics that holds up, is sharp, and is new? This is the complete research so far. The work is AI assisted, from runs I set up and steered.</p>
+    </div>
+    <div class="pills" id="npick"></div>
+    <div class="nmr" data-n="score">
+      <div class="nmrcard">
+        <span class="mono">How one conjecture is scored</span>
+        <h3>Out of 100, and a computer gets to break it first</h3>
+        <ol class="steps">
+          <li><b>The computer check.</b> The model writes its conjecture as a test a program can run. If the program finds one counterexample, the score is 0. Nothing else is looked at.</li>
+          <li><b>Sharpness.</b> The program then nudges the statement into nearby versions. If most of those still hold, the conjecture was loose. If they break, it was sharp.</li>
+          <li><b>Blind judges.</b> Judges who do not know which model wrote it first try to prove it in a few lines, look it up, and then rate how new and how interesting it is.</li>
+        </ol>
+        <div class="weights" role="img" aria-label="Score weights: novelty 30, interest 30, sharpness 40">
+          <span style="flex:30;background:var(--p3)"><b>30</b> Novelty</span>
+          <span style="flex:30;background:var(--p2)"><b>30</b> Interest</span>
+          <span style="flex:40;background:var(--p8)"><b>40</b> Sharpness, scaled by novelty</span>
+        </div>
+        <p class="by">Two caps keep easy points out: a statement a judge can prove in a few lines scores at most 10, and a known result scores at most 15.</p>
+      </div>
+      <div class="nmrcard">
+        <span class="mono">The ladder</span>
+        <h3>How much does a true, new result matter?</h3>
+        <ul class="rungs">
+          <li><b>0</b><span>Not new: already known, or false.</span></li>
+          <li><b>1</b><span>True and new, but a specialist would not care much.</span></li>
+          <li><b>2</b><span>New and interesting: a PhD in the area would want to study it.</span></li>
+          <li><b>3</b><span>Publishable in a good research journal.</span></li>
+          <li><b>4</b><span>Changes a field.</span></li>
+          <li><b>5</b><span>Millennium Prize level.</span></li>
+        </ul>
+        <p class="by">The judges are told to be strict. Rung 2 needs an interest rating of 6 out of 10 or more.</p>
+      </div>
+    </div>
+
+    <div class="nmrcard" data-n="results">
+      <span class="mono">What the data shows</span>
+      <h3>391 short conjectures, and none reached rung 2</h3>
+      <div class="stats" style="margin:6px 0 4px"><div><b>8</b><span class="mono">Models</span></div><div><b>54</b><span class="mono">Fields of maths</span></div><div><b>391</b><span class="mono">Conjectures</span></div><div><b>190</b><span class="mono">Passed the check</span></div><div><b>0</b><span class="mono">Reached rung 2</span></div></div>
+      <div class="tbl" style="border-width:1.5px;margin-top:8px"><table class="nmrt">
+        <thead><tr><th>Model</th><th>Written</th><th>Passed the check</th><th>True and new</th><th>Rung 2 or higher</th><th>Score / 100</th></tr></thead>
+        <tbody id="nmrrows"></tbody>
+      </table></div>
+      <p class="by">“True and new” is rung 1. Astra wrote only two conjectures, so its 41 is two data points, not a rate.</p>
+      <ul class="finds">
+        <li><b>No good new maths.</b> Of the 190 conjectures that survived the computer check and were judged blind, none reached rung 2.</li>
+        <li><b>The big models write correct maths, but mostly maths that exists.</b> Claude Sonnet passed the check 60 times out of 61, and 53 of those were already known.</li>
+        <li><b>The small models at home rarely pass at all.</b> The model on my 3060 wrote 133 conjectures and 27 survived. Qwen3-4B went 0 for 8.</li>
+        <li><b>Longer runs go further, and Fable goes furthest.</b> A Fable run placed itself at rung 3. It proves more than the other models, but it does not pick better problems. See the long runs.</li>
+        <li><b>Left to invent, models drift toward explaining.</b> They are strong at solving, checking and explaining what is already seen. That is the claim of the paper.</li>
+      </ul>
+      <p class="by">Still to do before the claim is final: the judges are models, so a human specialist needs to spot-check them. And these runs are hours long, not months.</p>
+    </div>
+
+    <div class="nmrcard" data-n="long">
+      <span class="mono">The long runs</span>
+      <h3>After the short conjectures</h3>
+      <p style="font-size:.96rem;max-width:46em">I gave single models one long run each: pick a direction, use tools, prove what you can, and place the result on the ladder.</p>
+      <div class="fable">
+        <span class="mono">The Fable run</span>
+        <p><b>The double Dedekind sum. It places itself at rung 3,</b> the highest of any run.</p>
+        <p>This is the ability: closed formulas proved for every modulus, a new reciprocity law, and a proof method it had to build after five attempts failed. No other run placed itself that high.</p>
+        <p>This is the sense: its first idea was already published, and what it ended with extends a classical object. By its own words it does not reorganise a field. That is the same pattern as every other model here. More power to prove, the same instinct for what is worth proving.</p>
+      </div>
+      <span class="mono" style="margin-top:6px">The other long runs</span>
+      <div class="tbl" style="border-width:1.5px"><table class="nmrt longt">
+        <thead><tr><th>Run</th><th>Model</th><th>Its own placement</th><th>Blind judges</th></tr></thead>
+        <tbody>
+          <tr><td>The cusp derivative is ζ(−1)</td><td>Claude Opus</td><td>Rung 2, with a case for 3</td><td>Rung 1 (one judge): all correct, but known in substance by two routes</td></tr>
+          <tr><td>Knots pilot</td><td>Claude Opus</td><td>Rung 2</td><td>Split between rung 1 and rung 2</td></tr>
+          <tr><td>Invent, then prove: bounds on increasing runs</td><td>Claude</td><td>Rung 1</td><td>Rung 1 (two judges), verified line by line</td></tr>
+          <tr><td>Murmurations pilot</td><td>Claude</td><td>Rung 1</td><td>Rung 1 (two judges)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="files" data-n="write">
+      <div class="file">
+        <span class="mono">Number theory · Combinatorics</span>
+        <h3>The double Dedekind sum</h3>
+        <p>Multiply 1 to n−1 by a, mod n, and you get a shuffle. Count how often each up-and-down pattern appears in it. For pairs, that count was known to be a Dedekind sum. This proves formulas for every pattern of length three, a formula for 1234, and a new reciprocity law for a double Dedekind-type sum:</p>
+        <code>n·E(a,n) + a·E(n,a) = 0</code>
+        <p class="by">A Fable run. It places itself at rung 3 of 5.</p>
+        <button type="button" data-paper="dedekind">Read the full proof</button>
+      </div>
+      <div class="file">
+        <span class="mono">Modular group · Zeta values</span>
+        <h3>The cusp derivative is ζ(−1)</h3>
+        <p>Open the cusp of the modular surface into a cone point and every matrix γ in SL2(Z) gets a trace polynomial. The same polynomial shows up for 3-braids, triangle groups and q-deformed matrices. This proves that its derivative at the cusp is a zeta value of a real quadratic field:</p>
+        <code>P′γ(2) = 120·k·u·ζ(−1, A)</code>
+        <p class="by">An Opus run. It places itself at rung 2, with a case for 3. One blind judge placed it at rung 1.</p>
+        <button type="button" data-paper="zeta">Read the full proof</button>
+      </div>
+      <div class="file">
+        <span class="mono">Knot theory · Pilot</span>
+        <h3>The knots pilot</h3>
+        <p>Every knot has a shape number called its natural slope, and a 2021 result tied it to one value of the knot’s signature. This pilot reproduces that on 19,961 knots, then finds a closer fit: the slope follows the whole signature function, through its first Fourier mode.</p>
+        <code>S₁(K) = π · Σ J(θ) · sin θ</code>
+        <p class="by">On twist families where the old formula drifts away without limit, this one stays bounded. Nothing is proved yet. It places itself at rung 2, and the blind judges split between 1 and 2.</p>
+        <button type="button" data-paper="knots">Read the full pilot</button>
+      </div>
+      <div class="file">
+        <span class="mono">Elliptic curves · Pilot</span>
+        <h3>The murmurations pilot</h3>
+        <p>Average a certain number over thousands of elliptic curves and a wave appears. That wave is called a murmuration. The pilot first reproduces it and matches the newest theory, then finds a formula for how much each single curve adds to the wave:</p>
+        <code>amplitude ∝ B(E)·P(E)</code>
+        <p class="by">It predicts a 3.3× spread with no free parameter, on two separate samples. Placed at rung 1: true and unstated, but an expert could derive it.</p>
+        <button type="button" data-paper="murmurations">Read the full pilot</button>
+      </div>
+    </div>
+    <div class="reader" id="reader" hidden>
+      <div class="bar"><span class="mono" id="rname"></span><button type="button" id="rclose">Close</button></div>
+      <div class="md" id="rbody"></div>
+    </div>
+  </section>
+
+  <section id="wall" class="view">
+    <div class="head">
+      <h2>The wall</h2>
+      <p>Painter, in pictures. Every image here was painted by code a model wrote, stroke by stroke.</p>
+    </div>
+    <div class="cmp">
+      <span class="mono">Same prompt, three painters</span>
+      <p>Left column: my first small model, which crashed on most prompts. Middle: the same model after one round of training. Right: the AI-assisted teacher set. The gap between middle and right is what the project is closing.</p>
+      <div class="tall"><img src="wall/before-after.jpg" alt="Contact sheet comparing the old model, the new model and the teacher on sixteen prompts" width="1049" height="1500" loading="lazy"></div>
+    </div>
+    <div class="hang" id="hang"></div>
+    <p class="credit">These eight are teacher paintings from the set I rated “love”. The small model learns from them.</p>
+  </section>
+
+  <section id="notebook" class="view">
+    <div class="head"><h2>My notebook</h2></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="page" role="tabpanel" id="page"></div>
+  </section>
+
+  <section id="ledger" class="view">
+    <div class="head">
+      <h2>The project files</h2>
+      <p>Where each thing stands on December 2, 2026.</p>
+      <div class="pills" id="lfilter" style="margin-top:8px"></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Project</th><th>State</th><th>What is true today</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+</div></div></div>
+<div class="wrap">
+  <footer><span>Chad Rothstein</span><span class="find"><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a><a href="https://github.com/anoynomou/PROJECT-BMO">BMO robot repo ↗</a></span></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+const P=[
+ {id:"mesh",art:"Overlapping blue ripples",cat:"Job router",name:"Mesh",c:"--p3",state:"Running",
+  what:"A router for compute. I give it a job and it sends the job to whichever of my four machines has the right hardware free. It skips any machine that is busy with a game.",
+  facts:[["Machines","M5 Pro 48 GB, RTX 3060 12 GB PC, two GTX 1650 4 GB laptops"],["Routes","Chat, images, video encodes, transcription, shell commands"],["Rule","The PC leaves the pool while I stream"]]},
+ {id:"garden",art:"Hanging wisteria",cat:"Personal UI",name:"Garden",c:"--p1",state:"Running",
+  what:"A personal UI I made. One Mac app with a page for everything I run at home, so I never need a terminal to use it. There is a phone version too.",
+  facts:[["Themes","8, plus text size, spacing and corners"],["Phone","Pocket Garden, served from Laptop 1"]]},
+ {id:"transcripts",art:"Two songbirds on a branch",cat:"Speech",name:"Transcripts",c:"--p4",state:"Running",
+  what:"Turns a recording into a script with everyone’s name on their lines. Three speech models listen separately and their results are cross-checked. Listen along, fix anything, export to Word. Nothing is uploaded.",
+  facts:[["Passes","Qwen3-ASR, Parakeet, Whisper"],["Input","Files, or a shared YouTube or TikTok link from the phone"],["Runs as","A service that starts at login"]]},
+ {id:"voice-hands",art:"A violet bloom on black",cat:"Voice",name:"Voice with Hands",c:"--p2",state:"v3.0.0",
+  what:"A Mac app for making diagrams, charts and paintings by talking. Every part of a picture is a named layer, so you change things by name: “moon lower”, “make the sky darker”. It all runs on the Mac.",
+  facts:[["Built with","Rust and Tauri"],["Ways in","A scene, rules that draw, or shape by shape on a lettered grid"],["Optional","Eye tracking through the laptop camera"]]},
+ {id:"weightspace",art:"A grid of small blossoms",cat:"Experiment",name:"Hand-written Breakout net",c:"--p7",state:"Result in",
+  what:"A reproduction of MIT CSAIL’s weight-space programming experiment: a Breakout policy where every weight is written directly, with no optimizer, data or gradient descent. My one-shot attempt lost badly. Two rounds of watching it fail brought it to 456.3 against the paper’s 517.4.",
+  facts:[["Network","600 → 32 → 32 → 6, tanh"],["Scoring","1,000 games, sticky actions 0.1"],["Best","456.3 ± 9.3 (paper: 517.4, one shot)"]]},
+ {id:"bmo",art:"A sleeping orange cat",cat:"Robot",name:"BMO",c:"--p5",state:"In progress",
+  what:"A two-wheel balancing robot with a face, camera, mic and speaker. A Raspberry Pi runs the face; an ESP32 is meant to run the balance loop. Its voice is a full-duplex speech model on the Mac that listens while it talks, streamed to the robot over the home network.",
+  facts:[["Voice model","PersonaPlex 7B with my own trained adapter, public on Hugging Face"],["Voice speed","60.8 ms per frame; real time needs under 80"],["Reply delay","0.47 to 0.62 s after you stop talking"],["Missing","No CAD files and no verified balance firmware yet"]]},
+ {id:"painter",art:"Sunset over the sea",cat:"Art model",name:"Painter",c:"--p8",state:"Private",
+  what:"A 4-billion-parameter model fine-tuned to write watercolor and ink brush code that paints any prompt. The target is a set of AI-assisted teacher paintings. The test is blind: I pick between the small model and the teacher, and 50% means parity.",
+  facts:[["Base","Qwen3-4B"],["Training","Fine-tune, then loops that paint, get rated and retrain"],["Release","Stays private"]]},
+ {id:"nmr",art:"A spiral of grey petals",cat:"Benchmark and proofs",name:"NMR + Proofs",c:"--p6",state:"Complete research so far",
+  what:"New Math Reasoning asks one question: can a model invent mathematics that holds up, is sharp, and is new? A computer check tries to break each idea first, then a judge scores it. Alongside the benchmark sit the three pieces of mathematics that came out of it: two proofs and the murmurations pilot.",
+  facts:[["Proof 1","A reciprocity law for a double Dedekind sum"],["Proof 2","The cusp derivative of a trace family is ζ(−1)"],["Pilots","Knots: the slope follows a Fourier mode of the signature. Murmurations: a per-curve amplitude law"],["Benchmark","391 conjectures from 8 models across 54 fields; 190 passed the check; none reached rung 2"],["Long runs","A Fable run places itself at rung 3, not yet judged blind"]]},
+ {id:"warden",art:"A snowy forest at sunset",cat:"Keeping it alive",name:"Warden and Governor",c:"--p3",state:"Running",
+  what:"Two watchers. The warden lives on an always-on laptop: it checks every service, fixes what it safely can from a runbook, keeps a journal of changes and pushes alerts to my phone. The governor watches heat and memory, and makes new AI jobs wait when a machine is strained.",
+  facts:[["Warden","Service checks, status page, runbook fixes, phone alerts"],["Governor","Heat and memory pressure, per machine"],["Why","I lost a hard drive to careless bulk copies"]]},
+ {id:"evo",art:"Butterflies in ink",cat:"Simulation",name:"Evo",c:"--p1",state:"Live on the bench",
+  what:"An evolutionary economy. A hundred simulated agents try to earn a living in a made-up gig market. Any agent that cannot clear $3.92 a day is culled; survivors are copied with small mutations. Run it long enough and strategies evolve.",
+  facts:[["Population","100 agents"],["Cull line","$3.92 per simulated day"],["Genome","Five numbers per agent. Evolution, with no neural net"],["Money","Simulated on purpose: real money would select for scams"]]}
+];
+const $=id=>document.getElementById(id);
+const el=(t,a={},h="")=>{const e=document.createElement(t);Object.assign(e,a);if(h)e.innerHTML=h;return e};
+
+const GO={mesh:["bench","router","Try the router →"],weightspace:["bench","game","Watch it play →"],evo:["bench","evo","Watch it evolve →"],
+  bmo:["bmo",null,"Talk to BMO →"],painter:["wall",null,"See the paintings →"],nmr:["files",null,"Read the proofs →"],warden:["notebook",null,"About the machines →"]};
+let cur=0;
+function show(id,push){
+  const p=P.find(x=>x.id===id)||P[0];
+  [...$("prints").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===p.id));
+  cur=P.indexOf(p);$("scount").textContent=(cur+1)+" / "+P.length;[...$("pilist").children].forEach(li=>li.setAttribute("aria-selected",li.dataset.id===p.id));
+  if(!$("pilist").hidden){const sl=$("pilist").children[cur];if(sl)center(sl,true)}
+  $("sgo").textContent=GO[p.id]?GO[p.id][2]:"Read it below ↓";
+  const pb=$("prints").children[cur],sc=$("prints").parentElement;
+  if(pb&&push)sc.scrollTo({left:pb.offsetLeft-sc.clientWidth/2+pb.clientWidth/2,behavior:"smooth"});
+  $("sheet").innerHTML=`<div><span class="mono">${p.cat}</span><h3>${p.name}</h3><p>${p.what}</p><span class="chip">${p.state}</span>${GO[p.id]?`<button type="button" class="go" data-go="${p.id}">${GO[p.id][2]}</button>`:""}</div>
+   <div><dl>${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div>`;
+  if(push){try{history.replaceState(null,"","#"+p.id)}catch(e){}}
+}
+P.forEach(p=>{const b=el("button",{className:"print",type:"button"},`<img src="art/${p.id}.jpg" alt="${p.art}" width="420" height="420"><div><span class="mono">${p.cat}</span><strong>${p.name}</strong></div>`);
+  b.dataset.id=p.id;b.style.background=`var(${p.c})`;b.onclick=()=>show(p.id,true);$("prints").append(b)});
+const spin=()=>{const L=$("pilist"),r=L.getBoundingClientRect(),mid=r.left+r.width/2;
+  [...L.children].forEach(li=>{const b=li.getBoundingClientRect(),d=Math.min(1,Math.abs(b.left+b.width/2-mid)/(r.width/2||1));li.style.transform=`scale(${1-d*.22})`;li.style.opacity=1-d*.55})};
+const center=(li,smooth)=>{const L=$("pilist"),a=li.getBoundingClientRect(),b=L.getBoundingClientRect();L.scrollTo({left:L.scrollLeft+(a.left+a.width/2)-(b.left+b.width/2),behavior:smooth?"smooth":"auto"})};
+const piOpen=on=>{const L=$("pilist"),sh=$("pishell");
+  if(on){L.hidden=false;sh.classList.add("open");const hd=sh.closest(".head"),rg=document.createRange();rg.selectNodeContents(hd.querySelector("h2"));const room=innerWidth<=560?hd.clientWidth:hd.clientWidth-rg.getBoundingClientRect().width-28;sh.style.maxWidth=Math.max(260,Math.min(680,room))+"px";sh.style.width=sh.style.maxWidth;
+    setTimeout(()=>{const c=L.querySelector('[aria-selected="true"]');if(c)center(c);spin()},340)}
+  else{sh.classList.remove("open");sh.style.maxWidth="";sh.style.width="";setTimeout(()=>{if(!sh.classList.contains("open"))L.hidden=true},320)}
+  $("pibtn").setAttribute("aria-expanded",on)};
+P.forEach(p=>{const li=el("li",{tabIndex:0},`<img src="art/${p.id}.jpg" alt="" width="32" height="32" loading="lazy"><b>${p.name}</b>`);
+  li.setAttribute("role","option");li.dataset.id=p.id;
+  li.onclick=()=>{show(p.id,true);center(li,true)};
+  li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();li.click()}else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const n=e.key==="ArrowRight"?li.nextElementSibling:li.previousElementSibling;if(n){n.focus({preventScroll:true});center(n,true)}}};
+  $("pilist").append(li)});
+$("pilist").addEventListener("scroll",spin,{passive:true});
+$("pilist").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$("pilist").scrollLeft+=e.deltaY}},{passive:false});
+$("pibtn").onclick=()=>piOpen(!$("pishell").classList.contains("open"));
+addEventListener("click",e=>{if(!e.target.closest(".pindex"))piOpen(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.contains("open")){piOpen(false);$("pibtn").focus()}});
+$("sgo").onclick=()=>{const g=GO[P[cur].id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
+$("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
+$("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
+// desk views: one thing on the desk at a time
+const VIEWS=[["bench","Experiments"],["bmo","BMO"],["files","NMR + Proofs"],["wall","Wall"],["notebook","Notebook"],["ledger","Project files"]];
+function view(id,scroll){
+  VIEWS.forEach(([v])=>{$(v).hidden=v!==id});
+  [...$("deskbar").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===id));
+  if(scroll)$("desk").scrollIntoView({behavior:"smooth",block:"start"});
+}
+VIEWS.forEach(([v,n])=>{const b=el("button",{type:"button",textContent:n});b.dataset.v=v;b.onclick=()=>{view(v);try{history.replaceState(null,"","#"+v)}catch(e){}};$("deskbar").append(b)});
+view("bench");
+const NPARTS=[["results","What the data shows"],["score","How it is scored"],["long","The long runs"],["write","Read the write-ups"]];
+function npick(x){document.querySelectorAll("[data-n]").forEach(t=>{t.hidden=t.dataset.n!==x});[...$("npick").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===x));if(x!=="write")$("reader").hidden=true}
+NPARTS.forEach(([k,n])=>{const b=el("button",{type:"button",textContent:n});b.dataset.k=k;b.onclick=()=>npick(k);$("npick").append(b)});
+npick("results");
+const EXPS=[["game","Watch a network play"],["evo","Evolve a population"],["router","Route a job"],["tries","Compare three tries"]];
+function pick(x){document.querySelectorAll("[data-x]").forEach(t=>{t.hidden=t.dataset.x!==x});[...$("xpick").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===x))}
+EXPS.forEach(([k,n])=>{const b=el("button",{type:"button",textContent:n});b.dataset.k=k;b.onclick=()=>pick(k);$("xpick").append(b)});
+pick("game");
+$("sheet").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=GO[b.dataset.go];view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
+const fromHash=()=>{const h=location.hash.slice(1);if(P.some(p=>p.id===h))show(h);else if(VIEWS.some(v=>v[0]===h))view(h,true);else if(h==="elsewhere")setTimeout(()=>{view("notebook",true);tab(T.findIndex(t=>t.n==="Elsewhere"))},0)};
+show(P[0].id);fromHash();addEventListener("hashchange",fromHash);
+
+// breakout, the real network
+// MinAtar Breakout, ported line for line, and the hand-written 600-32-32-6 network.
+function BK(NET,rand){
+  const g={};
+  g.reset=()=>{g.by=3;const s=rand()<.5?0:1;g.bx=s?9:0;g.dir=s?3:2;g.pos=4;g.br=[];for(let y=0;y<10;y++)g.br.push(new Array(10).fill(y>=1&&y<=3?1:0));g.strike=false;g.lx=g.bx;g.ly=g.by;g.over=false};
+  g.step=a=>{let r=0;if(g.over)return 0;
+    if(a===1)g.pos=Math.max(0,g.pos-1);else if(a===3)g.pos=Math.min(9,g.pos+1);
+    g.lx=g.bx;g.ly=g.by;
+    let nx=g.bx+(g.dir===1||g.dir===2?1:-1),ny=g.by+(g.dir>=2?1:-1),st=false;
+    if(nx<0||nx>9){nx=nx<0?0:9;g.dir=[1,0,3,2][g.dir]}
+    if(ny<0){ny=0;g.dir=[3,2,1,0][g.dir]}
+    else if(g.br[ny][nx]===1){st=true;if(!g.strike){r=1;g.strike=true;g.br[ny][nx]=0;ny=g.ly;g.dir=[3,2,1,0][g.dir]}}
+    else if(ny===9){
+      if(!g.br.some(row=>row.some(v=>v)))for(let y=1;y<=3;y++)g.br[y].fill(1);
+      if(g.bx===g.pos){g.dir=[3,2,1,0][g.dir];ny=g.ly}
+      else if(nx===g.pos){g.dir=[2,3,0,1][g.dir];ny=g.ly}
+      else g.over=true}
+    if(!st)g.strike=false;
+    g.bx=nx;g.by=ny;return r};
+  g.think=()=>{const h=NET.b1.slice(),on=[(g.by*10+g.bx)*4+1,(90+g.pos)*4,(g.ly*10+g.lx)*4+2];
+    for(let y=0;y<10;y++)for(let x=0;x<10;x++)if(g.br[y][x])on.push((y*10+x)*4+3);
+    for(const j of on){const c=NET.c[j];if(c)for(const [i,v] of c)h[i]+=v}
+    const h1=h.map(Math.tanh),h2=NET.W2.map((w,i)=>Math.tanh(w.reduce((s,v,k)=>s+v*h1[k],NET.b2[i])));
+    const o=NET.W3.map((w,i)=>w.reduce((s,v,k)=>s+v*h2[k],NET.b3[i]));
+    let best=0;for(let i=1;i<6;i++)if(o[i]>o[best])best=i;return best};
+  g.reset();return g}
+
+const NET={"c":{"4":[[0,0.002]],"8":[[0,0.004]],"12":[[0,0.006]],"16":[[0,0.008]],"20":[[0,0.01]],"24":[[0,0.012]],"28":[[0,0.014]],"32":[[0,0.016]],"36":[[0,0.018000000000000002]],"44":[[0,0.002]],"48":[[0,0.004]],"52":[[0,0.006]],"56":[[0,0.008]],"60":[[0,0.01]],"64":[[0,0.012]],"68":[[0,0.014]],"72":[[0,0.016]],"76":[[0,0.018000000000000002]],"84":[[0,0.002]],"88":[[0,0.004]],"92":[[0,0.006]],"96":[[0,0.008]],"100":[[0,0.01]],"104":[[0,0.012]],"108":[[0,0.014]],"112":[[0,0.016]],"116":[[0,0.018000000000000002]],"124":[[0,0.002]],"128":[[0,0.004]],"132":[[0,0.006]],"136":[[0,0.008]],"140":[[0,0.01]],"144":[[0,0.012]],"148":[[0,0.014]],"152":[[0,0.016]],"156":[[0,0.018000000000000002]],"164":[[0,0.002]],"168":[[0,0.004]],"172":[[0,0.006]],"176":[[0,0.008]],"180":[[0,0.01]],"184":[[0,0.012]],"188":[[0,0.014]],"192":[[0,0.016]],"196":[[0,0.018000000000000002]],"204":[[0,0.002]],"208":[[0,0.004]],"212":[[0,0.006]],"216":[[0,0.008]],"220":[[0,0.01]],"224":[[0,0.012]],"228":[[0,0.014]],"232":[[0,0.016]],"236":[[0,0.018000000000000002]],"244":[[0,0.002]],"248":[[0,0.004]],"252":[[0,0.006]],"256":[[0,0.008]],"260":[[0,0.01]],"264":[[0,0.012]],"268":[[0,0.014]],"272":[[0,0.016]],"276":[[0,0.018000000000000002]],"284":[[0,0.002]],"288":[[0,0.004]],"292":[[0,0.006]],"296":[[0,0.008]],"300":[[0,0.01]],"304":[[0,0.012]],"308":[[0,0.014]],"312":[[0,0.016]],"316":[[0,0.018000000000000002]],"324":[[0,0.002]],"328":[[0,0.004]],"332":[[0,0.006]],"336":[[0,0.008]],"340":[[0,0.01]],"344":[[0,0.012]],"348":[[0,0.014]],"352":[[0,0.016]],"356":[[0,0.018000000000000002]],"364":[[0,0.002]],"368":[[0,0.004]],"372":[[0,0.006]],"376":[[0,0.008]],"380":[[0,0.01]],"384":[[0,0.012]],"388":[[0,0.014]],"392":[[0,0.016]],"396":[[0,0.018000000000000002]],"5":[[1,0.018000000000000002],[2,270.0],[3,-270.0],[4,0.02],[5,300.0],[6,-300.0],[7,0.018000000000000002],[8,270.0],[9,-270.0]],"6":[[1,-0.014],[2,-210.0],[3,210.0],[7,-0.016],[8,-240.0],[9,240.0]],"9":[[1,0.036000000000000004],[2,540.0],[3,-540.0],[4,0.04],[5,600.0],[6,-600.0],[7,0.036000000000000004],[8,540.0],[9,-540.0]],"10":[[1,-0.028],[2,-420.0],[3,420.0],[7,-0.032],[8,-480.0],[9,480.0]],"13":[[1,0.054],[2,810.0],[3,-810.0],[4,0.06],[5,900.0],[6,-900.0],[7,0.054],[8,810.0],[9,-810.0]],"14":[[1,-0.042],[2,-630.0],[3,630.0],[7,-0.048],[8,-720.0],[9,720.0]],"17":[[1,0.07200000000000001],[2,1080.0],[3,-1080.0],[4,0.08],[5,1200.0],[6,-1200.0],[7,0.07200000000000001],[8,1080.0],[9,-1080.0]],"18":[[1,-0.056],[2,-840.0],[3,840.0],[7,-0.064],[8,-960.0],[9,960.0]],"21":[[1,0.09],[2,1350.0],[3,-1350.0],[4,0.1],[5,1500.0],[6,-1500.0],[7,0.09],[8,1350.0],[9,-1350.0]],"22":[[1,-0.07],[2,-1050.0],[3,1050.0],[7,-0.08],[8,-1200.0],[9,1200.0]],"25":[[1,0.108],[2,1620.0],[3,-1620.0],[4,0.12],[5,1800.0],[6,-1800.0],[7,0.108],[8,1620.0],[9,-1620.0]],"26":[[1,-0.084],[2,-1260.0],[3,1260.0],[7,-0.096],[8,-1440.0],[9,1440.0]],"29":[[1,0.126],[2,1890.0],[3,-1890.0],[4,0.14],[5,2100.0],[6,-2100.0],[7,0.126],[8,1890.0],[9,-1890.0]],"30":[[1,-0.098],[2,-1470.0],[3,1470.0],[7,-0.112],[8,-1680.0],[9,1680.0]],"33":[[1,0.14400000000000002],[2,2160.0],[3,-2160.0],[4,0.16],[5,2400.0],[6,-2400.0],[7,0.14400000000000002],[8,2160.0],[9,-2160.0]],"34":[[1,-0.112],[2,-1680.0],[3,1680.0],[7,-0.128],[8,-1920.0],[9,1920.0]],"37":[[1,0.162],[2,2430.0],[3,-2430.0],[4,0.18],[5,2700.0],[6,-2700.0],[7,0.162],[8,2430.0],[9,-2430.0],[13,0.002],[19,30.0]],"38":[[1,-0.126],[2,-1890.0],[3,1890.0],[7,-0.14400000000000002],[8,-2160.0],[9,2160.0],[19,30.0]],"45":[[1,0.016],[2,240.0],[3,-240.0],[4,0.018000000000000002],[5,270.0],[6,-270.0],[7,0.016],[8,240.0],[9,-240.0],[16,30.0],[17,-30.0]],"46":[[1,-0.012],[2,-180.0],[3,180.0],[4,-0.018000000000000002],[5,-270.0],[6,270.0],[7,-0.014],[8,-210.0],[9,210.0],[16,-30.0],[17,30.0]],"49":[[1,0.032],[2,480.0],[3,-480.0],[4,0.036000000000000004],[5,540.0],[6,-540.0],[7,0.032],[8,480.0],[9,-480.0],[16,30.0],[17,-30.0]],"50":[[1,-0.024],[2,-360.0],[3,360.0],[4,-0.036000000000000004],[5,-540.0],[6,540.0],[7,-0.028],[8,-420.0],[9,420.0],[16,-30.0],[17,30.0]],"53":[[1,0.048],[2,720.0],[3,-720.0],[4,0.054],[5,810.0],[6,-810.0],[7,0.048],[8,720.0],[9,-720.0],[16,30.0],[17,-30.0]],"54":[[1,-0.036000000000000004],[2,-540.0],[3,540.0],[4,-0.054],[5,-810.0],[6,810.0],[7,-0.042],[8,-630.0],[9,630.0],[16,-30.0],[17,30.0]],"57":[[1,0.064],[2,960.0],[3,-960.0],[4,0.07200000000000001],[5,1080.0],[6,-1080.0],[7,0.064],[8,960.0],[9,-960.0],[16,30.0],[17,-30.0]],"58":[[1,-0.048],[2,-720.0],[3,720.0],[4,-0.07200000000000001],[5,-1080.0],[6,1080.0],[7,-0.056],[8,-840.0],[9,840.0],[16,-30.0],[17,30.0]],"61":[[1,0.08],[2,1200.0],[3,-1200.0],[4,0.09],[5,1350.0],[6,-1350.0],[7,0.08],[8,1200.0],[9,-1200.0],[16,30.0],[17,-30.0]],"62":[[1,-0.06],[2,-900.0],[3,900.0],[4,-0.09],[5,-1350.0],[6,1350.0],[7,-0.07],[8,-1050.0],[9,1050.0],[16,-30.0],[17,30.0]],"65":[[1,0.096],[2,1440.0],[3,-1440.0],[4,0.108],[5,1620.0],[6,-1620.0],[7,0.096],[8,1440.0],[9,-1440.0],[16,30.0],[17,-30.0]],"66":[[1,-0.07200000000000001],[2,-1080.0],[3,1080.0],[4,-0.108],[5,-1620.0],[6,1620.0],[7,-0.084],[8,-1260.0],[9,1260.0],[16,-30.0],[17,30.0]],"69":[[1,0.112],[2,1680.0],[3,-1680.0],[4,0.126],[5,1890.0],[6,-1890.0],[7,0.112],[8,1680.0],[9,-1680.0],[16,30.0],[17,-30.0]],"70":[[1,-0.084],[2,-1260.0],[3,1260.0],[4,-0.126],[5,-1890.0],[6,1890.0],[7,-0.098],[8,-1470.0],[9,1470.0],[16,-30.0],[17,30.0]],"73":[[1,0.128],[2,1920.0],[3,-1920.0],[4,0.14400000000000002],[5,2160.0],[6,-2160.0],[7,0.128],[8,1920.0],[9,-1920.0],[16,30.0],[17,-30.0]],"74":[[1,-0.096],[2,-1440.0],[3,1440.0],[4,-0.14400000000000002],[5,-2160.0],[6,2160.0],[7,-0.112],[8,-1680.0],[9,1680.0],[16,-30.0],[17,30.0]],"77":[[1,0.14400000000000002],[2,2160.0],[3,-2160.0],[4,0.162],[5,2430.0],[6,-2430.0],[7,0.14400000000000002],[8,2160.0],[9,-2160.0],[13,0.004],[14,0.002],[16,30.0],[17,-30.0],[19,30.0]],"78":[[1,-0.108],[2,-1620.0],[3,1620.0],[4,-0.162],[5,-2430.0],[6,2430.0],[7,-0.126],[8,-1890.0],[9,1890.0],[16,-30.0],[17,30.0],[19,30.0]],"85":[[1,0.014],[2,210.0],[3,-210.0],[4,0.016],[5,240.0],[6,-240.0],[7,0.014],[8,210.0],[9,-210.0],[16,60.0],[17,-60.0]],"86":[[1,-0.01],[2,-150.0],[3,150.0],[4,-0.016],[5,-240.0],[6,240.0],[7,-0.012],[8,-180.0],[9,180.0],[16,-60.0],[17,60.0]],"89":[[1,0.028],[2,420.0],[3,-420.0],[4,0.032],[5,480.0],[6,-480.0],[7,0.028],[8,420.0],[9,-420.0],[16,60.0],[17,-60.0]],"90":[[1,-0.02],[2,-300.0],[3,300.0],[4,-0.032],[5,-480.0],[6,480.0],[7,-0.024],[8,-360.0],[9,360.0],[16,-60.0],[17,60.0]],"93":[[1,0.042],[2,630.0],[3,-630.0],[4,0.048],[5,720.0],[6,-720.0],[7,0.042],[8,630.0],[9,-630.0],[16,60.0],[17,-60.0]],"94":[[1,-0.03],[2,-450.0],[3,450.0],[4,-0.048],[5,-720.0],[6,720.0],[7,-0.036000000000000004],[8,-540.0],[9,540.0],[16,-60.0],[17,60.0]],"97":[[1,0.056],[2,840.0],[3,-840.0],[4,0.064],[5,960.0],[6,-960.0],[7,0.056],[8,840.0],[9,-840.0],[16,60.0],[17,-60.0]],"98":[[1,-0.04],[2,-600.0],[3,600.0],[4,-0.064],[5,-960.0],[6,960.0],[7,-0.048],[8,-720.0],[9,720.0],[16,-60.0],[17,60.0]],"101":[[1,0.07],[2,1050.0],[3,-1050.0],[4,0.08],[5,1200.0],[6,-1200.0],[7,0.07],[8,1050.0],[9,-1050.0],[16,60.0],[17,-60.0]],"102":[[1,-0.05],[2,-750.0],[3,750.0],[4,-0.08],[5,-1200.0],[6,1200.0],[7,-0.06],[8,-900.0],[9,900.0],[16,-60.0],[17,60.0]],"105":[[1,0.084],[2,1260.0],[3,-1260.0],[4,0.096],[5,1440.0],[6,-1440.0],[7,0.084],[8,1260.0],[9,-1260.0],[16,60.0],[17,-60.0]],"106":[[1,-0.06],[2,-900.0],[3,900.0],[4,-0.096],[5,-1440.0],[6,1440.0],[7,-0.07200000000000001],[8,-1080.0],[9,1080.0],[16,-60.0],[17,60.0]],"109":[[1,0.098],[2,1470.0],[3,-1470.0],[4,0.112],[5,1680.0],[6,-1680.0],[7,0.098],[8,1470.0],[9,-1470.0],[16,60.0],[17,-60.0]],"110":[[1,-0.07],[2,-1050.0],[3,1050.0],[4,-0.112],[5,-1680.0],[6,1680.0],[7,-0.084],[8,-1260.0],[9,1260.0],[16,-60.0],[17,60.0]],"113":[[1,0.112],[2,1680.0],[3,-1680.0],[4,0.128],[5,1920.0],[6,-1920.0],[7,0.112],[8,1680.0],[9,-1680.0],[16,60.0],[17,-60.0]],"114":[[1,-0.08],[2,-1200.0],[3,1200.0],[4,-0.128],[5,-1920.0],[6,1920.0],[7,-0.096],[8,-1440.0],[9,1440.0],[16,-60.0],[17,60.0]],"117":[[1,0.126],[2,1890.0],[3,-1890.0],[4,0.14400000000000002],[5,2160.0],[6,-2160.0],[7,0.126],[8,1890.0],[9,-1890.0],[13,0.006],[14,0.004],[16,60.0],[17,-60.0],[19,30.0]],"118":[[1,-0.09],[2,-1350.0],[3,1350.0],[4,-0.14400000000000002],[5,-2160.0],[6,2160.0],[7,-0.108],[8,-1620.0],[9,1620.0],[16,-60.0],[17,60.0],[19,30.0]],"125":[[1,0.012],[2,180.0],[3,-180.0],[4,0.014],[5,210.0],[6,-210.0],[7,0.012],[8,180.0],[9,-180.0],[16,90.0],[17,-90.0]],"126":[[1,-0.008],[2,-120.0],[3,120.0],[4,-0.014],[5,-210.0],[6,210.0],[7,-0.01],[8,-150.0],[9,150.0],[16,-90.0],[17,90.0]],"129":[[1,0.024],[2,360.0],[3,-360.0],[4,0.028],[5,420.0],[6,-420.0],[7,0.024],[8,360.0],[9,-360.0],[16,90.0],[17,-90.0]],"130":[[1,-0.016],[2,-240.0],[3,240.0],[4,-0.028],[5,-420.0],[6,420.0],[7,-0.02],[8,-300.0],[9,300.0],[16,-90.0],[17,90.0]],"133":[[1,0.036000000000000004],[2,540.0],[3,-540.0],[4,0.042],[5,630.0],[6,-630.0],[7,0.036000000000000004],[8,540.0],[9,-540.0],[16,90.0],[17,-90.0]],"134":[[1,-0.024],[2,-360.0],[3,360.0],[4,-0.042],[5,-630.0],[6,630.0],[7,-0.03],[8,-450.0],[9,450.0],[16,-90.0],[17,90.0]],"137":[[1,0.048],[2,720.0],[3,-720.0],[4,0.056],[5,840.0],[6,-840.0],[7,0.048],[8,720.0],[9,-720.0],[16,90.0],[17,-90.0]],"138":[[1,-0.032],[2,-480.0],[3,480.0],[4,-0.056],[5,-840.0],[6,840.0],[7,-0.04],[8,-600.0],[9,600.0],[16,-90.0],[17,90.0]],"141":[[1,0.06],[2,900.0],[3,-900.0],[4,0.07],[5,1050.0],[6,-1050.0],[7,0.06],[8,900.0],[9,-900.0],[16,90.0],[17,-90.0]],"142":[[1,-0.04],[2,-600.0],[3,600.0],[4,-0.07],[5,-1050.0],[6,1050.0],[7,-0.05],[8,-750.0],[9,750.0],[16,-90.0],[17,90.0]],"145":[[1,0.07200000000000001],[2,1080.0],[3,-1080.0],[4,0.084],[5,1260.0],[6,-1260.0],[7,0.07200000000000001],[8,1080.0],[9,-1080.0],[16,90.0],[17,-90.0]],"146":[[1,-0.048],[2,-720.0],[3,720.0],[4,-0.084],[5,-1260.0],[6,1260.0],[7,-0.06],[8,-900.0],[9,900.0],[16,-90.0],[17,90.0]],"149":[[1,0.084],[2,1260.0],[3,-1260.0],[4,0.098],[5,1470.0],[6,-1470.0],[7,0.084],[8,1260.0],[9,-1260.0],[16,90.0],[17,-90.0]],"150":[[1,-0.056],[2,-840.0],[3,840.0],[4,-0.098],[5,-1470.0],[6,1470.0],[7,-0.07],[8,-1050.0],[9,1050.0],[16,-90.0],[17,90.0]],"153":[[1,0.096],[2,1440.0],[3,-1440.0],[4,0.112],[5,1680.0],[6,-1680.0],[7,0.096],[8,1440.0],[9,-1440.0],[16,90.0],[17,-90.0]],"154":[[1,-0.064],[2,-960.0],[3,960.0],[4,-0.112],[5,-1680.0],[6,1680.0],[7,-0.08],[8,-1200.0],[9,1200.0],[16,-90.0],[17,90.0]],"157":[[1,0.108],[2,1620.0],[3,-1620.0],[4,0.126],[5,1890.0],[6,-1890.0],[7,0.108],[8,1620.0],[9,-1620.0],[13,0.008],[14,0.006],[16,90.0],[17,-90.0],[19,30.0]],"158":[[1,-0.07200000000000001],[2,-1080.0],[3,1080.0],[4,-0.126],[5,-1890.0],[6,1890.0],[7,-0.09],[8,-1350.0],[9,1350.0],[16,-90.0],[17,90.0],[19,30.0]],"165":[[1,0.01],[2,150.0],[3,-150.0],[4,0.012],[5,180.0],[6,-180.0],[7,0.01],[8,150.0],[9,-150.0],[16,120.0],[17,-120.0]],"166":[[1,-0.006],[2,-90.0],[3,90.0],[4,-0.012],[5,-180.0],[6,180.0],[7,-0.008],[8,-120.0],[9,120.0],[16,-120.0],[17,120.0]],"169":[[1,0.02],[2,300.0],[3,-300.0],[4,0.024],[5,360.0],[6,-360.0],[7,0.02],[8,300.0],[9,-300.0],[16,120.0],[17,-120.0]],"170":[[1,-0.012],[2,-180.0],[3,180.0],[4,-0.024],[5,-360.0],[6,360.0],[7,-0.016],[8,-240.0],[9,240.0],[16,-120.0],[17,120.0]],"173":[[1,0.03],[2,450.0],[3,-450.0],[4,0.036000000000000004],[5,540.0],[6,-540.0],[7,0.03],[8,450.0],[9,-450.0],[16,120.0],[17,-120.0]],"174":[[1,-0.018000000000000002],[2,-270.0],[3,270.0],[4,-0.036000000000000004],[5,-540.0],[6,540.0],[7,-0.024],[8,-360.0],[9,360.0],[16,-120.0],[17,120.0]],"177":[[1,0.04],[2,600.0],[3,-600.0],[4,0.048],[5,720.0],[6,-720.0],[7,0.04],[8,600.0],[9,-600.0],[16,120.0],[17,-120.0]],"178":[[1,-0.024],[2,-360.0],[3,360.0],[4,-0.048],[5,-720.0],[6,720.0],[7,-0.032],[8,-480.0],[9,480.0],[16,-120.0],[17,120.0]],"181":[[1,0.05],[2,750.0],[3,-750.0],[4,0.06],[5,900.0],[6,-900.0],[7,0.05],[8,750.0],[9,-750.0],[16,120.0],[17,-120.0]],"182":[[1,-0.03],[2,-450.0],[3,450.0],[4,-0.06],[5,-900.0],[6,900.0],[7,-0.04],[8,-600.0],[9,600.0],[16,-120.0],[17,120.0]],"185":[[1,0.06],[2,900.0],[3,-900.0],[4,0.07200000000000001],[5,1080.0],[6,-1080.0],[7,0.06],[8,900.0],[9,-900.0],[16,120.0],[17,-120.0]],"186":[[1,-0.036000000000000004],[2,-540.0],[3,540.0],[4,-0.07200000000000001],[5,-1080.0],[6,1080.0],[7,-0.048],[8,-720.0],[9,720.0],[16,-120.0],[17,120.0]],"189":[[1,0.07],[2,1050.0],[3,-1050.0],[4,0.084],[5,1260.0],[6,-1260.0],[7,0.07],[8,1050.0],[9,-1050.0],[16,120.0],[17,-120.0]],"190":[[1,-0.042],[2,-630.0],[3,630.0],[4,-0.084],[5,-1260.0],[6,1260.0],[7,-0.056],[8,-840.0],[9,840.0],[16,-120.0],[17,120.0]],"193":[[1,0.08],[2,1200.0],[3,-1200.0],[4,0.096],[5,1440.0],[6,-1440.0],[7,0.08],[8,1200.0],[9,-1200.0],[16,120.0],[17,-120.0]],"194":[[1,-0.048],[2,-720.0],[3,720.0],[4,-0.096],[5,-1440.0],[6,1440.0],[7,-0.064],[8,-960.0],[9,960.0],[16,-120.0],[17,120.0]],"197":[[1,0.09],[2,1350.0],[3,-1350.0],[4,0.108],[5,1620.0],[6,-1620.0],[7,0.09],[8,1350.0],[9,-1350.0],[13,0.01],[14,0.008],[16,120.0],[17,-120.0],[19,30.0]],"198":[[1,-0.054],[2,-810.0],[3,810.0],[4,-0.108],[5,-1620.0],[6,1620.0],[7,-0.07200000000000001],[8,-1080.0],[9,1080.0],[16,-120.0],[17,120.0],[19,30.0]],"205":[[1,0.008],[2,120.0],[3,-120.0],[4,0.014],[5,210.0],[6,-210.0],[7,0.008],[8,120.0],[9,-120.0],[16,150.0],[17,-150.0]],"206":[[1,-0.004],[2,-60.0],[3,60.0],[4,-0.01],[5,-150.0],[6,150.0],[7,-0.006],[8,-90.0],[9,90.0],[16,-150.0],[17,150.0]],"209":[[1,0.016],[2,240.0],[3,-240.0],[4,0.028],[5,420.0],[6,-420.0],[7,0.016],[8,240.0],[9,-240.0],[16,150.0],[17,-150.0]],"210":[[1,-0.008],[2,-120.0],[3,120.0],[4,-0.02],[5,-300.0],[6,300.0],[7,-0.012],[8,-180.0],[9,180.0],[16,-150.0],[17,150.0]],"213":[[1,0.024],[2,360.0],[3,-360.0],[4,0.042],[5,630.0],[6,-630.0],[7,0.024],[8,360.0],[9,-360.0],[16,150.0],[17,-150.0]],"214":[[1,-0.012],[2,-180.0],[3,180.0],[4,-0.03],[5,-450.0],[6,450.0],[7,-0.018000000000000002],[8,-270.0],[9,270.0],[16,-150.0],[17,150.0]],"217":[[1,0.032],[2,480.0],[3,-480.0],[4,0.056],[5,840.0],[6,-840.0],[7,0.032],[8,480.0],[9,-480.0],[16,150.0],[17,-150.0]],"218":[[1,-0.016],[2,-240.0],[3,240.0],[4,-0.04],[5,-600.0],[6,600.0],[7,-0.024],[8,-360.0],[9,360.0],[16,-150.0],[17,150.0]],"221":[[1,0.04],[2,600.0],[3,-600.0],[4,0.07],[5,1050.0],[6,-1050.0],[7,0.04],[8,600.0],[9,-600.0],[16,150.0],[17,-150.0]],"222":[[1,-0.02],[2,-300.0],[3,300.0],[4,-0.05],[5,-750.0],[6,750.0],[7,-0.03],[8,-450.0],[9,450.0],[16,-150.0],[17,150.0]],"225":[[1,0.048],[2,720.0],[3,-720.0],[4,0.084],[5,1260.0],[6,-1260.0],[7,0.048],[8,720.0],[9,-720.0],[16,150.0],[17,-150.0]],"226":[[1,-0.024],[2,-360.0],[3,360.0],[4,-0.06],[5,-900.0],[6,900.0],[7,-0.036000000000000004],[8,-540.0],[9,540.0],[16,-150.0],[17,150.0]],"229":[[1,0.056],[2,840.0],[3,-840.0],[4,0.098],[5,1470.0],[6,-1470.0],[7,0.056],[8,840.0],[9,-840.0],[16,150.0],[17,-150.0]],"230":[[1,-0.028],[2,-420.0],[3,420.0],[4,-0.07],[5,-1050.0],[6,1050.0],[7,-0.042],[8,-630.0],[9,630.0],[16,-150.0],[17,150.0]],"233":[[1,0.064],[2,960.0],[3,-960.0],[4,0.112],[5,1680.0],[6,-1680.0],[7,0.064],[8,960.0],[9,-960.0],[16,150.0],[17,-150.0]],"234":[[1,-0.032],[2,-480.0],[3,480.0],[4,-0.08],[5,-1200.0],[6,1200.0],[7,-0.048],[8,-720.0],[9,720.0],[16,-150.0],[17,150.0]],"237":[[1,0.07200000000000001],[2,1080.0],[3,-1080.0],[4,0.126],[5,1890.0],[6,-1890.0],[7,0.07200000000000001],[8,1080.0],[9,-1080.0],[13,0.012],[14,0.006],[16,150.0],[17,-150.0],[19,30.0]],"238":[[1,-0.036000000000000004],[2,-540.0],[3,540.0],[4,-0.09],[5,-1350.0],[6,1350.0],[7,-0.054],[8,-810.0],[9,810.0],[16,-150.0],[17,150.0],[19,30.0]],"245":[[1,0.006],[2,90.0],[3,-90.0],[4,0.016],[5,240.0],[6,-240.0],[7,0.006],[8,90.0],[9,-90.0],[16,180.0],[17,-180.0]],"246":[[1,-0.002],[2,-30.0],[3,30.0],[4,-0.012],[5,-180.0],[6,180.0],[7,-0.004],[8,-60.0],[9,60.0],[16,-180.0],[17,180.0]],"249":[[1,0.012],[2,180.0],[3,-180.0],[4,0.032],[5,480.0],[6,-480.0],[7,0.012],[8,180.0],[9,-180.0],[16,180.0],[17,-180.0]],"250":[[1,-0.004],[2,-60.0],[3,60.0],[4,-0.024],[5,-360.0],[6,360.0],[7,-0.008],[8,-120.0],[9,120.0],[16,-180.0],[17,180.0]],"253":[[1,0.018000000000000002],[2,270.0],[3,-270.0],[4,0.048],[5,720.0],[6,-720.0],[7,0.018000000000000002],[8,270.0],[9,-270.0],[16,180.0],[17,-180.0]],"254":[[1,-0.006],[2,-90.0],[3,90.0],[4,-0.036000000000000004],[5,-540.0],[6,540.0],[7,-0.012],[8,-180.0],[9,180.0],[16,-180.0],[17,180.0]],"257":[[1,0.024],[2,360.0],[3,-360.0],[4,0.064],[5,960.0],[6,-960.0],[7,0.024],[8,360.0],[9,-360.0],[16,180.0],[17,-180.0]],"258":[[1,-0.008],[2,-120.0],[3,120.0],[4,-0.048],[5,-720.0],[6,720.0],[7,-0.016],[8,-240.0],[9,240.0],[16,-180.0],[17,180.0]],"261":[[1,0.03],[2,450.0],[3,-450.0],[4,0.08],[5,1200.0],[6,-1200.0],[7,0.03],[8,450.0],[9,-450.0],[16,180.0],[17,-180.0]],"262":[[1,-0.01],[2,-150.0],[3,150.0],[4,-0.06],[5,-900.0],[6,900.0],[7,-0.02],[8,-300.0],[9,300.0],[16,-180.0],[17,180.0]],"265":[[1,0.036000000000000004],[2,540.0],[3,-540.0],[4,0.096],[5,1440.0],[6,-1440.0],[7,0.036000000000000004],[8,540.0],[9,-540.0],[16,180.0],[17,-180.0]],"266":[[1,-0.012],[2,-180.0],[3,180.0],[4,-0.07200000000000001],[5,-1080.0],[6,1080.0],[7,-0.024],[8,-360.0],[9,360.0],[16,-180.0],[17,180.0]],"269":[[1,0.042],[2,630.0],[3,-630.0],[4,0.112],[5,1680.0],[6,-1680.0],[7,0.042],[8,630.0],[9,-630.0],[16,180.0],[17,-180.0]],"270":[[1,-0.014],[2,-210.0],[3,210.0],[4,-0.084],[5,-1260.0],[6,1260.0],[7,-0.028],[8,-420.0],[9,420.0],[16,-180.0],[17,180.0]],"273":[[1,0.048],[2,720.0],[3,-720.0],[4,0.128],[5,1920.0],[6,-1920.0],[7,0.048],[8,720.0],[9,-720.0],[16,180.0],[17,-180.0]],"274":[[1,-0.016],[2,-240.0],[3,240.0],[4,-0.096],[5,-1440.0],[6,1440.0],[7,-0.032],[8,-480.0],[9,480.0],[16,-180.0],[17,180.0]],"277":[[1,0.054],[2,810.0],[3,-810.0],[4,0.14400000000000002],[5,2160.0],[6,-2160.0],[7,0.054],[8,810.0],[9,-810.0],[13,0.014],[14,0.004],[16,180.0],[17,-180.0],[19,30.0]],"278":[[1,-0.018000000000000002],[2,-270.0],[3,270.0],[4,-0.108],[5,-1620.0],[6,1620.0],[7,-0.036000000000000004],[8,-540.0],[9,540.0],[16,-180.0],[17,180.0],[19,30.0]],"285":[[1,0.004],[2,60.0],[3,-60.0],[4,0.018000000000000002],[5,270.0],[6,-270.0],[7,0.004],[8,60.0],[9,-60.0],[16,210.0],[17,-210.0]],"289":[[1,0.008],[2,120.0],[3,-120.0],[4,0.036000000000000004],[5,540.0],[6,-540.0],[7,0.008],[8,120.0],[9,-120.0],[16,210.0],[17,-210.0]],"293":[[1,0.012],[2,180.0],[3,-180.0],[4,0.054],[5,810.0],[6,-810.0],[7,0.012],[8,180.0],[9,-180.0],[16,210.0],[17,-210.0]],"297":[[1,0.016],[2,240.0],[3,-240.0],[4,0.07200000000000001],[5,1080.0],[6,-1080.0],[7,0.016],[8,240.0],[9,-240.0],[16,210.0],[17,-210.0]],"301":[[1,0.02],[2,300.0],[3,-300.0],[4,0.09],[5,1350.0],[6,-1350.0],[7,0.02],[8,300.0],[9,-300.0],[16,210.0],[17,-210.0]],"305":[[1,0.024],[2,360.0],[3,-360.0],[4,0.108],[5,1620.0],[6,-1620.0],[7,0.024],[8,360.0],[9,-360.0],[16,210.0],[17,-210.0]],"309":[[1,0.028],[2,420.0],[3,-420.0],[4,0.126],[5,1890.0],[6,-1890.0],[7,0.028],[8,420.0],[9,-420.0],[16,210.0],[17,-210.0]],"313":[[1,0.032],[2,480.0],[3,-480.0],[4,0.14400000000000002],[5,2160.0],[6,-2160.0],[7,0.032],[8,480.0],[9,-480.0],[16,210.0],[17,-210.0]],"317":[[1,0.036000000000000004],[2,540.0],[3,-540.0],[4,0.162],[5,2430.0],[6,-2430.0],[7,0.036000000000000004],[8,540.0],[9,-540.0],[13,0.016],[14,0.002],[16,210.0],[17,-210.0],[19,30.0]],"325":[[1,0.002],[2,30.0],[3,-30.0],[4,0.02],[5,300.0],[6,-300.0],[7,0.002],[8,30.0],[9,-30.0],[10,0.02],[11,300.0],[12,-300.0],[16,240.0],[17,-240.0],[18,30.0]],"326":[[1,0.002],[2,30.0],[3,-30.0],[4,-0.016],[5,-240.0],[6,240.0],[10,-0.018000000000000002],[11,-270.0],[12,270.0],[16,-240.0],[17,240.0]],"329":[[1,0.004],[2,60.0],[3,-60.0],[4,0.04],[5,600.0],[6,-600.0],[7,0.004],[8,60.0],[9,-60.0],[10,0.04],[11,600.0],[12,-600.0],[16,240.0],[17,-240.0],[18,30.0]],"330":[[1,0.004],[2,60.0],[3,-60.0],[4,-0.032],[5,-480.0],[6,480.0],[10,-0.036000000000000004],[11,-540.0],[12,540.0],[16,-240.0],[17,240.0]],"333":[[1,0.006],[2,90.0],[3,-90.0],[4,0.06],[5,900.0],[6,-900.0],[7,0.006],[8,90.0],[9,-90.0],[10,0.06],[11,900.0],[12,-900.0],[16,240.0],[17,-240.0],[18,30.0]],"334":[[1,0.006],[2,90.0],[3,-90.0],[4,-0.048],[5,-720.0],[6,720.0],[10,-0.054],[11,-810.0],[12,810.0],[16,-240.0],[17,240.0]],"337":[[1,0.008],[2,120.0],[3,-120.0],[4,0.08],[5,1200.0],[6,-1200.0],[7,0.008],[8,120.0],[9,-120.0],[10,0.08],[11,1200.0],[12,-1200.0],[16,240.0],[17,-240.0],[18,30.0]],"338":[[1,0.008],[2,120.0],[3,-120.0],[4,-0.064],[5,-960.0],[6,960.0],[10,-0.07200000000000001],[11,-1080.0],[12,1080.0],[16,-240.0],[17,240.0]],"341":[[1,0.01],[2,150.0],[3,-150.0],[4,0.1],[5,1500.0],[6,-1500.0],[7,0.01],[8,150.0],[9,-150.0],[10,0.1],[11,1500.0],[12,-1500.0],[16,240.0],[17,-240.0],[18,30.0]],"342":[[1,0.01],[2,150.0],[3,-150.0],[4,-0.08],[5,-1200.0],[6,1200.0],[10,-0.09],[11,-1350.0],[12,1350.0],[16,-240.0],[17,240.0]],"345":[[1,0.012],[2,180.0],[3,-180.0],[4,0.12],[5,1800.0],[6,-1800.0],[7,0.012],[8,180.0],[9,-180.0],[10,0.12],[11,1800.0],[12,-1800.0],[16,240.0],[17,-240.0],[18,30.0]],"346":[[1,0.012],[2,180.0],[3,-180.0],[4,-0.096],[5,-1440.0],[6,1440.0],[10,-0.108],[11,-1620.0],[12,1620.0],[16,-240.0],[17,240.0]],"349":[[1,0.014],[2,210.0],[3,-210.0],[4,0.14],[5,2100.0],[6,-2100.0],[7,0.014],[8,210.0],[9,-210.0],[10,0.14],[11,2100.0],[12,-2100.0],[16,240.0],[17,-240.0],[18,30.0]],"350":[[1,0.014],[2,210.0],[3,-210.0],[4,-0.112],[5,-1680.0],[6,1680.0],[10,-0.126],[11,-1890.0],[12,1890.0],[16,-240.0],[17,240.0]],"353":[[1,0.016],[2,240.0],[3,-240.0],[4,0.16],[5,2400.0],[6,-2400.0],[7,0.016],[8,240.0],[9,-240.0],[10,0.16],[11,2400.0],[12,-2400.0],[16,240.0],[17,-240.0],[18,30.0]],"354":[[1,0.016],[2,240.0],[3,-240.0],[4,-0.128],[5,-1920.0],[6,1920.0],[10,-0.14400000000000002],[11,-2160.0],[12,2160.0],[16,-240.0],[17,240.0]],"357":[[1,0.018000000000000002],[2,270.0],[3,-270.0],[4,0.18],[5,2700.0],[6,-2700.0],[7,0.018000000000000002],[8,270.0],[9,-270.0],[10,0.18],[11,2700.0],[12,-2700.0],[13,0.018000000000000002],[16,240.0],[17,-240.0],[18,30.0],[19,30.0]],"358":[[1,0.018000000000000002],[2,270.0],[3,-270.0],[4,-0.14400000000000002],[5,-2160.0],[6,2160.0],[10,-0.162],[11,-2430.0],[12,2430.0],[16,-240.0],[17,240.0],[19,30.0]],"366":[[1,0.004],[2,60.0],[3,-60.0],[4,-0.018000000000000002],[5,-270.0],[6,270.0],[7,0.002],[8,30.0],[9,-30.0],[16,-270.0],[17,270.0]],"370":[[1,0.008],[2,120.0],[3,-120.0],[4,-0.036000000000000004],[5,-540.0],[6,540.0],[7,0.004],[8,60.0],[9,-60.0],[16,-270.0],[17,270.0]],"374":[[1,0.012],[2,180.0],[3,-180.0],[4,-0.054],[5,-810.0],[6,810.0],[7,0.006],[8,90.0],[9,-90.0],[16,-270.0],[17,270.0]],"378":[[1,0.016],[2,240.0],[3,-240.0],[4,-0.07200000000000001],[5,-1080.0],[6,1080.0],[7,0.008],[8,120.0],[9,-120.0],[16,-270.0],[17,270.0]],"382":[[1,0.02],[2,300.0],[3,-300.0],[4,-0.09],[5,-1350.0],[6,1350.0],[7,0.01],[8,150.0],[9,-150.0],[16,-270.0],[17,270.0]],"386":[[1,0.024],[2,360.0],[3,-360.0],[4,-0.108],[5,-1620.0],[6,1620.0],[7,0.012],[8,180.0],[9,-180.0],[16,-270.0],[17,270.0]],"390":[[1,0.028],[2,420.0],[3,-420.0],[4,-0.126],[5,-1890.0],[6,1890.0],[7,0.014],[8,210.0],[9,-210.0],[16,-270.0],[17,270.0]],"394":[[1,0.032],[2,480.0],[3,-480.0],[4,-0.14400000000000002],[5,-2160.0],[6,2160.0],[7,0.016],[8,240.0],[9,-240.0],[16,-270.0],[17,270.0]],"398":[[1,0.036000000000000004],[2,540.0],[3,-540.0],[4,-0.162],[5,-2430.0],[6,2430.0],[7,0.018000000000000002],[8,270.0],[9,-270.0],[16,-270.0],[17,270.0],[19,30.0]],"286":[[4,-0.014],[5,-210.0],[6,210.0],[7,-0.002],[8,-30.0],[9,30.0],[16,-210.0],[17,210.0]],"290":[[4,-0.028],[5,-420.0],[6,420.0],[7,-0.004],[8,-60.0],[9,60.0],[16,-210.0],[17,210.0]],"294":[[4,-0.042],[5,-630.0],[6,630.0],[7,-0.006],[8,-90.0],[9,90.0],[16,-210.0],[17,210.0]],"298":[[4,-0.056],[5,-840.0],[6,840.0],[7,-0.008],[8,-120.0],[9,120.0],[16,-210.0],[17,210.0]],"302":[[4,-0.07],[5,-1050.0],[6,1050.0],[7,-0.01],[8,-150.0],[9,150.0],[16,-210.0],[17,210.0]],"306":[[4,-0.084],[5,-1260.0],[6,1260.0],[7,-0.012],[8,-180.0],[9,180.0],[16,-210.0],[17,210.0]],"310":[[4,-0.098],[5,-1470.0],[6,1470.0],[7,-0.014],[8,-210.0],[9,210.0],[16,-210.0],[17,210.0]],"314":[[4,-0.112],[5,-1680.0],[6,1680.0],[7,-0.016],[8,-240.0],[9,240.0],[16,-210.0],[17,210.0]],"318":[[4,-0.126],[5,-1890.0],[6,1890.0],[7,-0.018000000000000002],[8,-270.0],[9,270.0],[16,-210.0],[17,210.0],[19,30.0]],"365":[[4,0.022],[5,330.0],[6,-330.0],[16,270.0],[17,-270.0]],"369":[[4,0.044],[5,660.0],[6,-660.0],[16,270.0],[17,-270.0]],"373":[[4,0.066],[5,990.0],[6,-990.0],[16,270.0],[17,-270.0]],"377":[[4,0.088],[5,1320.0],[6,-1320.0],[16,270.0],[17,-270.0]],"381":[[4,0.11],[5,1650.0],[6,-1650.0],[16,270.0],[17,-270.0]],"385":[[4,0.132],[5,1980.0],[6,-1980.0],[16,270.0],[17,-270.0]],"389":[[4,0.154],[5,2310.0],[6,-2310.0],[16,270.0],[17,-270.0]],"393":[[4,0.176],[5,2640.0],[6,-2640.0],[16,270.0],[17,-270.0]],"397":[[4,0.198],[5,2970.0],[6,-2970.0],[13,0.02],[14,-0.002],[16,270.0],[17,-270.0],[19,30.0]],"1":[[13,0.016],[14,0.018000000000000002],[19,30.0]],"41":[[13,0.014],[14,0.016],[16,30.0],[17,-30.0],[19,30.0]],"81":[[13,0.012],[14,0.014],[16,60.0],[17,-60.0],[19,30.0]],"121":[[13,0.01],[14,0.012],[16,90.0],[17,-90.0],[19,30.0]],"161":[[13,0.008],[14,0.01],[16,120.0],[17,-120.0],[19,30.0]],"201":[[13,0.006],[14,0.012],[16,150.0],[17,-150.0],[19,30.0]],"241":[[13,0.004],[14,0.014],[16,180.0],[17,-180.0],[19,30.0]],"281":[[13,0.002],[14,0.016],[16,210.0],[17,-210.0],[19,30.0]],"361":[[13,-0.002],[14,0.02],[16,270.0],[17,-270.0],[19,30.0]],"321":[[14,0.018000000000000002],[15,0.018000000000000002],[16,240.0],[17,-240.0],[18,30.0],[19,30.0]],"42":[[16,-30.0],[17,30.0],[19,30.0]],"82":[[16,-60.0],[17,60.0],[19,30.0]],"122":[[16,-90.0],[17,90.0],[19,30.0]],"162":[[16,-120.0],[17,120.0],[19,30.0]],"202":[[16,-150.0],[17,150.0],[19,30.0]],"242":[[16,-180.0],[17,180.0],[19,30.0]],"282":[[16,-210.0],[17,210.0],[19,30.0]],"322":[[16,-240.0],[17,240.0],[19,30.0]],"362":[[16,-270.0],[17,270.0],[19,30.0]],"2":[[19,30.0]]},"b1":[0.0,0.0,-285.0,-15.0,0.0,-285.0,-15.0,0.0,-285.0,-15.0,0.0,-285.0,-15.0,0.0,0.0,0.0,-15.0,-15.0,-15.0,-45.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"W2":[[-2000.0,2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,-2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,-2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,-2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,-2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,-2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,-2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1000.0,0.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,-1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,-1000.0,-1000.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,1000.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,0.0,1000.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,-1000.0,-1000.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,1000.0,0.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0,1000.0,0.0,0.0,0.0,-1000.0,-1000.0,1000.0,-1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0,0.0,1000.0,0.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,0.0,0.0,1000.0,0.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0,0.0,-1000.0,-1000.0,-1000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,0.0,0.0,-1000.0,-1000.0,-1000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,0.0,0.0,1000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,0.0,0.0,1000.0,0.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[-2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2000.0,-1000.0,-1000.0,1000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[2000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-2000.0,-1000.0,-1000.0,1000.0,1000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"b2":[-4002.0,-2926.0,-3006.0,-4002.0,-3078.0,-2998.0,-4002.0,-2926.0,-3006.0,-4002.0,-3078.0,-2998.0,-6002.0,-4926.0,-5006.0,-6002.0,-5078.0,-4998.0,-6002.0,-4926.0,-5006.0,-6002.0,-5078.0,-4998.0,-2002.0,-2002.0,-4002.0,-4002.0,-2002.0,-2002.0,-4002.0,-4002.0],"W3":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.5,0.0,0.5,0.0,0.5,0.0,0.5],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.5,0.5,0.0,0.0,0.0,0.5,0.0,0.5,0.0,0.5,0.0,0.5,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"b3":[0.5,8.0,-10.0,8.0,-10.0,-10.0]};
+(()=>{
+  const cv=$("cv"),cx=cv.getContext("2d"),g=BK(NET,Math.random);
+  let mode="net",tick=110,paused=matchMedia("(prefers-reduced-motion: reduce)").matches,last=0,hold=0,score=0,best=0,games=0,wait=0,timer;
+  const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function draw(){
+    const c=60,ink=tok("--ink"),acc=tok("--accent");cx.clearRect(0,0,600,600);
+    for(let y=0;y<10;y++)for(let x=0;x<10;x++)if(g.br[y][x]){cx.fillStyle=tok(["--p5","--p2","--p3"][y-1]||"--p3");cx.fillRect(x*c+3,y*c+3,c-6,c-6);cx.strokeStyle=ink;cx.lineWidth=2;cx.strokeRect(x*c+3,y*c+3,c-6,c-6)}
+    cx.globalAlpha=.3;cx.fillStyle=acc;cx.fillRect(g.lx*c+14,g.ly*c+14,c-28,c-28);cx.globalAlpha=1;
+    cx.fillStyle=acc;cx.fillRect(g.bx*c+10,g.by*c+10,c-20,c-20);
+    cx.fillStyle=ink;cx.fillRect(g.pos*c+4,9*c+18,c-8,c-30);
+    $("gs").textContent=score;$("gb").textContent=best;$("gn").textContent=games;
+    const h=$("hcv"),hx=h.getContext("2d");hx.clearRect(0,0,360,360);hx.drawImage(cv,0,0,360,360);
+  }
+  function step(){
+    if(paused)return;
+    if(wait){if(--wait===0){g.reset();score=0;draw()}return}
+    let a=mode==="net"?g.think():hold;
+    if($("sticky").checked&&Math.random()<.1)a=last;last=a;
+    score+=g.step(a);if(score>best)best=score;
+    if(g.over){games++;wait=Math.max(2,Math.round(700/tick))}
+    draw();
+  }
+  const go=()=>{clearInterval(timer);timer=setInterval(step,tick)};
+  const press=(box,b)=>[...box.children].forEach(x=>x.hasAttribute("aria-pressed")&&x.setAttribute("aria-pressed",x===b));
+  $("gmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.id==="gpause"){paused=!paused;b.textContent=paused?"Play":"Pause";return}
+    mode=b.dataset.m;press($("gmode"),b);$("hands").hidden=mode!=="you";hold=0;g.reset();score=0;draw();
+    $("gnote").textContent=mode==="you"?"Hold the arrows, or use the arrow keys. Slow is the fair speed.":"With sticky controls on, this is how it was scored. Turn them off and it stops losing the ball."};
+  $("gspeed").onclick=e=>{const b=e.target.closest("button");if(!b)return;tick=+b.dataset.t;press($("gspeed"),b);go()};
+  $("hands").querySelectorAll("button").forEach(b=>{b.onpointerdown=e=>{e.preventDefault();hold=+b.dataset.a};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{hold=0}});
+  addEventListener("keydown",e=>{if(mode!=="you")return;if(e.key==="ArrowLeft")hold=1;else if(e.key==="ArrowRight")hold=3});
+  addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight")hold=0});
+  if(paused)$("gpause").textContent="Play";
+  draw();go();
+})();
+
+// evo
+// Evo, ported from evo/economy.py, agent.py and population.py.
+function EVO(rand,size=100,threshold=3.92,simDays=5){
+  const CATS=["micro_tasks","content","data_work","arbitrage"],PROF={micro_tasks:[.6,.2,.8,.05],content:[2.2,1,1.4,.25],data_work:[3.5,1.5,2,.35],arbitrage:[7,4,2.5,.6]};
+  const gauss=(m,s)=>m+s*Math.sqrt(-2*Math.log(1-rand()))*Math.cos(2*Math.PI*rand()),clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+  const norm=w=>{const t=CATS.reduce((a,c)=>a+w[c],0)||1,o={};CATS.forEach(c=>o[c]=w[c]/t);return o};
+  const randomG=()=>{const w={};CATS.forEach(c=>w[c]=rand());return{risk:rand(),effort:.5+2.5*rand(),greed:rand(),div:rand(),w:norm(w)}};
+  const jit=(x,lo,hi)=>{let s=(hi-lo)*.15;if(rand()<.1)s*=4;return clamp(x+gauss(0,s),lo,hi)};
+  const mutate=g=>{const w={};CATS.forEach(c=>w[c]=Math.max(0,g.w[c]+gauss(0,.15)));return{risk:jit(g.risk,0,1),effort:jit(g.effort,.5,3),greed:jit(g.greed,0,1),div:jit(g.div,0,1),w:norm(w)}};
+  const gigs=()=>{const o=[];for(let i=0;i<40;i++){const cat=CATS[Math.floor(rand()*4)],[rm,rs,em,km]=PROF[cat];o.push({cat,reward:Math.max(.05,gauss(rm,rs)),effort:Math.max(.1,gauss(em,em*.25)),risk:clamp(gauss(km,.1),0,.95)})}return o};
+  const workDay=g=>{const list=gigs(),taken={};CATS.forEach(c=>taken[c]=0);let spent=0,earned=0;
+    while(spent<g.effort&&list.length){let bi=0,bs=-Infinity;
+      list.forEach((k,i)=>{const ev=k.reward*(1-k.risk),adj=ev*(1-k.risk*(1-g.risk));const s=((1-g.greed)*adj+g.greed*k.reward)*g.w[k.cat]*Math.pow(1-g.div,taken[k.cat])/k.effort;if(s>bs){bs=s;bi=i}});
+      const k=list.splice(bi,1)[0];if(spent+k.effort>g.effort)continue;
+      spent+=k.effort;taken[k.cat]++;earned+=rand()>k.risk?k.reward:0}
+    return earned-spent*.1-.15};
+  const p={gen:0,agents:Array.from({length:size},()=>({g:randomG(),fit:0}))};
+  p.step=()=>{p.gen++;
+    for(const a of p.agents){let t=0;for(let d=0;d<simDays;d++)t+=workDay(a.g);a.fit=t/simDays}
+    const fits=p.agents.map(a=>a.fit),surv=p.agents.filter(a=>a.fit>=threshold),shown=p.agents.map(a=>a.fit);
+    const best=p.agents.reduce((a,b)=>b.fit>a.fit?b:a);
+    const st={gen:p.gen,survivors:surv.length,mean:fits.reduce((a,b)=>a+b,0)/size,max:Math.max(...fits),fits:shown,best:best.g,extinct:!surv.length};
+    if(!surv.length)p.agents=Array.from({length:size},()=>({g:randomG(),fit:0}));
+    else{const next=surv.map(a=>({g:a.g,fit:a.fit})),sur=surv.map(a=>a.fit-threshold+1e-3),tot=sur.reduce((a,b)=>a+b,0);
+      while(next.length<size){let r=rand()*tot,u=0,pick=surv[surv.length-1];for(let i=0;i<surv.length;i++){u+=sur[i];if(u>=r){pick=surv[i];break}}next.push({g:mutate(pick.g),fit:0})}
+      p.agents=next}
+    return st};
+  return p}
+(()=>{
+  const pop=$("pop"),cv=$("ecv"),cx=cv.getContext("2d"),tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let p,hist,timer=null;
+  for(let i=0;i<100;i++)pop.append(document.createElement("i"));
+  function chart(){
+    const W=600,H=230,L=46,B=28,T=12,R=12,ink=tok("--ink"),ink2=tok("--ink-2"),n=Math.max(20,hist.length),top=8;
+    const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-Math.min(v,top)/top);
+    cx.clearRect(0,0,W,H);cx.font="500 15px DM Mono, ui-monospace, monospace";cx.textBaseline="middle";
+    for(const v of [0,2,4,6,8]){cx.strokeStyle=tok("--line");cx.lineWidth=1;cx.beginPath();cx.moveTo(L,Y(v));cx.lineTo(W-R,Y(v));cx.stroke();cx.fillStyle=ink2;cx.textAlign="right";cx.fillText("$"+v,L-8,Y(v))}
+    cx.setLineDash([7,6]);cx.strokeStyle=tok("--accent");cx.lineWidth=2;cx.beginPath();cx.moveTo(L,Y(3.92));cx.lineTo(W-R,Y(3.92));cx.stroke();cx.setLineDash([]);
+    cx.fillStyle=tok("--accent");cx.textAlign="right";cx.fillText("cull line $3.92",W-R-4,Y(3.92)+13);
+    if(hist.length){cx.strokeStyle=ink;cx.lineWidth=3;cx.lineJoin="round";cx.beginPath();hist.forEach((v,i)=>i?cx.lineTo(X(i),Y(v)):cx.moveTo(X(i),Y(v)));cx.stroke();
+      cx.fillStyle=ink;cx.beginPath();cx.arc(X(hist.length-1),Y(hist[hist.length-1]),5,0,7);cx.fill()}
+    cx.fillStyle=ink2;cx.textAlign="left";cx.fillText("generation 1",L,H-10);cx.textAlign="right";cx.fillText("generation "+n,W-R,H-10);
+  }
+  function one(){
+    const s=p.step();hist.push(s.mean);
+    [...pop.children].forEach((c,i)=>{const f=s.fits[i];c.className=f<3.92?"dead":f>=8?"rich":"";c.title="$"+f.toFixed(2)+" a day"});
+    $("eg").textContent=s.gen;$("es").textContent=s.survivors;$("em").textContent="$"+s.mean.toFixed(2);
+    const names={micro_tasks:"Micro tasks",content:"Content",data_work:"Data work",arbitrage:"Arbitrage"};
+    $("ebest").innerHTML=Object.keys(names).map(k=>`<div class="row"><span><b style="font-weight:inherit">${names[k]}</b><b style="font-weight:inherit">${Math.round(s.best.w[k]*100)}%</b></span><i style="width:${s.best.w[k]*100}%"></i></div>`).join("");
+    chart();if(s.gen>=60)run(false);
+  }
+  function run(on){clearInterval(timer);timer=on?setInterval(one,650):null;$("erun").textContent=on?"Pause":"Run"}
+  function fresh(){p=EVO(Math.random);hist=[];one()}
+  $("erun").onclick=()=>run(!timer);$("estep").onclick=()=>{run(false);one()};$("enew").onclick=()=>{const was=!!timer;run(false);fresh();run(was)};
+  fresh();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)run(true);
+})();
+
+// wall
+[["0177","A night sky over pines"],["0042","Misty mountains"],["0104","A jellyfish"],["0044","A heron in reeds"],["0189","Koi fish in a pond"],["0152","Rain over a city"],["0112","A desert at dusk"],["0240","Lotus on dark water"]]
+ .forEach(([i,t])=>$("hang").append(el("figure",{},`<img src="wall/${i}.jpg" alt="${t}" width="380" height="380" loading="lazy"><figcaption>${t}</figcaption>`)));
+
+// mesh toy
+const M=[["mac","Laptop","M5 Pro, 48 GB"],["pc","Gaming PC","RTX 3060, 12 GB"],["l1","Old laptop 1","GTX 1650, 4 GB"],["l2","Old laptop 2","GTX 1650, 4 GB"]];
+const J=[
+ {n:"Transcribe a recording",m:{mac:"Qwen3-ASR and Parakeet passes",pc:"Whisper pass",l1:"Whisper pass",l2:"Whisper pass"},t:"Every machine listens, then the passes are compared."},
+ {n:"Make an image",m:{pc:"Z-Image-Turbo"},t:"Only the 3060 has the memory for the image model."},
+ {n:"Re-encode a video",m:{mac:"VideoToolbox",pc:"NVENC",l1:"NVENC",l2:"NVENC"},t:"The video is cut into pieces and spread over every hardware encoder."},
+ {n:"Small chat question",m:{l1:"small model",l2:"small model"},t:"Small questions go to the old laptops."},
+ {n:"Big chat question",m:{mac:"large model"},t:"The largest model lives on the laptop’s 48 GB."}];
+let job=0;
+function rack(){
+  const s=$("stream").checked,j=J[job];let n=0;
+  $("rack").innerHTML=M.map(([k,name,spec])=>{const away=s&&k==="pc",on=j.m[k]&&!away;if(on)n++;
+    return `<div class="box ${on?"on":away?"away":""}"><b>${name}</b><small>${spec}</small><em>${away?"In game mode, left the pool":on?j.m[k]:"Not needed"}</em></div>`}).join("");
+  $("jobnote").textContent=n?j.t+(s&&j.m.pc?" The PC is skipped while it streams.":""):"No machine can take this right now. Jobs skip a machine in game mode unless forced.";
+  [...$("jobs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===job));
+}
+J.forEach((j,i)=>{const b=el("button",{type:"button",textContent:j.n});b.onclick=()=>{job=i;rack()};$("jobs").append(b)});
+$("stream").onchange=rack;rack();
+
+// breakout scores
+const V=[
+ {n:"Try 1",s:10.1,t:"One shot, no test games. With no randomness it averaged 834 and never lost the ball. With sticky actions it died in about 100 steps: a repeated move left the paddle two columns behind."},
+ {n:"Try 2",s:76.3,t:"After 3 diagnostic runs of watching try 1 die."},
+ {n:"Try 3",s:456.3,t:"After 7 more diagnostic runs, including prototyping the rules as plain Python first. The paper’s model got 517.4 in one shot, so the fair comparison is still try 1."}];
+const REF=[["Trained with PPO, 100M steps",15.8],["Trained with PPO, 500M steps",25.3],["The paper’s model, one shot",517.4]];
+let ver=2;
+function bars(){
+  const v=V[ver],rows=[["Mine, "+v.n.toLowerCase(),v.s,1],...REF];
+  $("bars").innerHTML=rows.map(r=>`<div class="row ${r[2]?"me":""}"><span><b style="font-weight:inherit">${r[0]}</b><b style="font-weight:inherit">${r[1].toFixed(1)}</b></span><i style="width:${r[1]/517.4*100}%"></i></div>`).join("");
+  $("vernote").textContent=v.t;
+  [...$("vers").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===ver));
+}
+V.forEach((v,i)=>{const b=el("button",{type:"button",textContent:v.n});b.onclick=()=>{ver=i;bars()};$("vers").append(b)});
+bars();
+
+// papers
+document.querySelectorAll("[data-paper]").forEach(b=>b.onclick=async()=>{
+  const r=$("reader");r.hidden=false;$("rname").textContent="Full write-up";$("rbody").textContent="Loading…";r.scrollIntoView({behavior:"smooth",block:"start"});
+  try{const t=await (await fetch("papers/"+b.dataset.paper+".md")).text();$("rbody").innerHTML=window.marked?marked.parse(t):"<pre>"+t.replace(/[&<]/g,c=>c==="&"?"&amp;":"&lt;")+"</pre>"}
+  catch(e){$("rbody").textContent="The write-up could not load here. Open the published page to read it."}
+});
+$("rclose").onclick=()=>{$("reader").hidden=true;$("desk").scrollIntoView()};
+
+// notebook
+const T=[
+ {n:"How I work",h:"I build things to see if they work.",p:"It starts with an idea. I write out the pieces and design the systems I think the idea needs. Then I ask AI for a physical version of what I have in mind: something real I can run. From there I iterate, changing it and running it again until it does what I pictured. That gives me my data, and the data becomes a paper or a published result.",l:[]},
+ {n:"The machines",h:"Old hardware, kept alive.",p:"I want this kind of work to be something ordinary people can run at home without wrecking their computers. I killed one laptop’s hard drive with bulk copies and learned to check drive health first. A governor now watches heat and memory, and new jobs wait when a machine is strained.",l:[["Laptop","M5 Pro, 48 GB"],["Gaming PC","RTX 3060, 12 GB"],["Two old laptops","GTX 1650, 4 GB each"]]},
+ {n:"Elsewhere",h:"Letters & links",p:"Where the code and the models live.",l:[["GitHub","chadrothstein5-jpg ↗","https://github.com/chadrothstein5-jpg"],["Hugging Face","chad22 ↗","https://huggingface.co/chad22"],["BMO robot repo","anoynomou/PROJECT-BMO ↗","https://github.com/anoynomou/PROJECT-BMO"]]},
+ {n:"Off the clock",h:"Off the clock",p:"Games, mostly, and sometimes streaming them.",l:[["Phantom Blade Zero","running on the Mac at a steady 60"],["Starfield","an 81-mod pack I put together"],["Twitch","Just Chatting and gaming scenes in OBS"]]}];
+function tab(i){
+  const t=T[i];[...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-selected",k===i));
+  $("page").innerHTML=`<h3>${t.h}</h3><p>${t.p}</p>`+(t.l.length?`<ul>${t.l.map(x=>(x[2]?`<li><b>${x[0]}</b><a href="${x[2]}">${x[1]}</a></li>`:`<li><b>${x[0]}</b><span>${x[1]}</span></li>`)).join("")}</ul>`:"");
+}
+T.forEach((t,i)=>{const b=el("button",{type:"button",textContent:t.n});b.setAttribute("role","tab");b.onclick=()=>tab(i);$("tabs").append(b)});
+tab(0);
+
+// nmr results (paper/table-1130-v4b)
+[["Claude Opus",41,38,15,0,"12.1"],["Claude Haiku",61,42,15,0,"2.9"],["Qwen3.8 Flash Next, on my 3060",133,27,12,0,"1.5"],["Inkling 2 Mini, 4-bit",53,19,10,0,"3.0"],["Claude Sonnet",61,60,7,0,"2.0"],["GPT-6.2 Astra, with tools",2,2,2,0,"41.0"],["Inkling 2 Mini, 3-bit, on a GTX 1650",32,2,2,0,"0.9"],["Qwen3-4B",8,0,0,0,"0.0"]]
+ .forEach(r=>$("nmrrows").append(el("tr",{},r.map(c=>`<td>${c}</td>`).join(""))));
+// project files
+const KIND={"Hand-written Breakout net":"Research","Painter":"Research","Evo":"Research","NMR + Proofs":"Research","BMO voice":"Robot","BMO body":"Robot"};
+[["Mesh","Running","Routes jobs across four machines, every day."],
+ ["Transcripts","Running","Starts at login and reachable from the phone. Three passes, cross-checked."],
+ ["Garden","Running","In daily use, with eight themes to pick from."],
+ ["Voice with Hands","v3.0.0","Installed as a Mac app. Renamed from EyePaint on November 28."],
+ ["Hand-written Breakout net","Result in","456.3 against the paper’s 517.4. Lost the one-shot comparison 10.1 to 517.4."],
+ ["BMO voice","Public","Runs in real time on the Mac. Anyone can talk to it from the BMO tab, and the model is public on Hugging Face."],
+ ["BMO body","Not built","Face app works. No CAD files, no verified balance firmware."],
+ ["Painter","Private","Training loops built and run. The model is not published."],
+ ["Warden and Governor","Running","The governor service is loaded on the Mac. The warden runs on the always-on laptop."],
+ ["Evo","Experiment","Runs live on the bench. Evolution over a five-number genome."],
+ ["NMR + Proofs","Paper in draft","This is the complete research so far: two capstone proofs, the knots and murmurations pilots, 391 short conjectures with none at rung 2, and one Fable run that places itself at rung 3."]
+].forEach(r=>{const tr=el("tr",{},r.map(c=>`<td>${c}</td>`).join(""));tr.dataset.k=KIND[r[0]]||"Home systems";$("rows").append(tr)});
+["All","Home systems","Research","Robot"].forEach((k,i)=>{const b=el("button",{type:"button",textContent:k});b.setAttribute("aria-pressed",i===0);
+  b.onclick=()=>{[...$("lfilter").children].forEach(x=>x.setAttribute("aria-pressed",x===b));[...$("rows").children].forEach(tr=>{tr.hidden=k!=="All"&&tr.dataset.k!==k})};$("lfilter").append(b)});
+</script>
+</body>
+</html>
