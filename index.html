@@ -134,6 +134,7 @@ tr[hidden]{display:none}
 #cpanel[hidden]{display:none}
 #cpanel a{font-weight:500;border:0!important;text-decoration:underline;text-underline-offset:3px}
 #cpanel .mono{margin-top:2px}
+.cnote{font-weight:500;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .crow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 #cpanel .mail{overflow-wrap:anywhere;min-width:0;font-size:.95rem}
 .open{align-self:flex-start;display:inline-flex;gap:9px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:4px 14px 4px 11px;font-size:.86rem;font-weight:500;background:var(--card)}
@@ -355,6 +356,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
     <b>Chad Rothstein</b>
     <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><div class="cdrop"><button type="button" id="cbtn" aria-expanded="false" aria-controls="cpanel">Contact <span aria-hidden="true">▾</span></button>
       <div id="cpanel" hidden>
+        <p class="cnote">Open to a part-time internship.</p>
         <span class="mono">Email</span>
         <div class="crow"><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button></div>
         <span class="mono">Elsewhere</span>
@@ -367,7 +369,6 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 
   <div class="hello">
     <div class="who">
-      <span class="open"><i></i>Open to a part-time internship</span>
       <h1>Hi, I’m Chad.</h1>
       <a class="live" href="#bench" aria-label="Open the live Breakout network on the desk">
         <canvas id="hcv" width="360" height="360"></canvas>
