@@ -124,23 +124,26 @@ tr[hidden]{display:none}
 #mailcopy{border:1.5px solid var(--ink);background:transparent;border-radius:99px;padding:2px 12px;font-size:.84rem}
 .glance a{font-weight:500;text-underline-offset:3px}
 @media (max-width:700px){.glance dl{grid-template-columns:1fr;padding:6px 16px}.glance dl>div{grid-template-columns:1fr;gap:2px}.glance dl>div:nth-child(2){border-top:1px solid var(--line)}}
-/* contact dropdown and the internship badge */
-.cdrop{position:relative}
-#cbtn{background:transparent;border:0;border-bottom:2px solid transparent;padding:0;font-weight:500;display:flex;gap:6px;align-items:center}
+/* contact dropdown: the button reads as one of the nav links, the panel as one of the site's cards */
+.cdrop{position:relative;display:flex;align-items:center}
+#cbtn{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:500;color:inherit;line-height:inherit;border-bottom:2px solid transparent;display:inline-flex;gap:6px;align-items:baseline}
 #cbtn:hover,#cbtn[aria-expanded="true"]{border-color:var(--accent)}
-#cbtn span{font-size:.75rem;transition:transform .15s}
+#cbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#cbtn span{font-size:.7em;transition:transform .15s;display:inline-block}
 #cbtn[aria-expanded="true"] span{transform:rotate(180deg)}
-#cpanel{position:absolute;right:0;top:calc(100% + 12px);z-index:30;width:max-content;max-width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:6px 8px 0 rgba(28,37,64,.18)}
+#cpanel{position:absolute;right:0;top:calc(100% + 14px);z-index:30;width:max-content;max-width:min(440px,90vw);padding:6px 20px 8px;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:5px 6px 0 rgba(28,37,64,.14);font-size:.95rem}
 #cpanel[hidden]{display:none}
+.cnote{font-family:var(--display);font-weight:650;font-size:1.05rem;padding:12px 0}
+#cpanel dl{margin:0}
+#cpanel dl div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+#cpanel dt{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+#cpanel dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-width:0}
 #cpanel a{font-weight:500;border:0!important;text-decoration:underline;text-underline-offset:3px}
-#cpanel .mono{margin-top:2px}
-.cnote{font-weight:500;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.crow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-#cpanel .mail{overflow-wrap:anywhere;min-width:0;font-size:.95rem}
+#cpanel .mail{overflow-wrap:anywhere;min-width:0}
+@media (max-width:420px){#cpanel dl div{grid-template-columns:1fr;gap:2px}}
 .open{align-self:flex-start;display:inline-flex;gap:9px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:4px 14px 4px 11px;font-size:.86rem;font-weight:500;background:var(--card)}
 .open i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .who{gap:16px!important}
-@media (max-width:560px){#cpanel{right:auto;left:0}}
 /* bands */
 .band{background:var(--card);border-bottom:1px solid var(--line)}
 .mast nav{align-items:center}
@@ -357,11 +360,11 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
     <nav aria-label="Sections"><a href="#bmo">BMO</a><a href="#notebook">About me</a><div class="cdrop"><button type="button" id="cbtn" aria-expanded="false" aria-controls="cpanel">Contact <span aria-hidden="true">▾</span></button>
       <div id="cpanel" hidden>
         <p class="cnote">Open to a part-time internship.</p>
-        <span class="mono">Email</span>
-        <div class="crow"><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button></div>
-        <span class="mono">Elsewhere</span>
-        <a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a>
-        <a href="https://huggingface.co/chad22">Hugging Face ↗</a>
+        <dl>
+          <div><dt>Email</dt><dd><span class="mail" id="mail">chadrothstein5@gmail.com</span><button type="button" id="mailcopy">Copy</button></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/chadrothstein5-jpg">chadrothstein5-jpg ↗</a></dd></div>
+          <div><dt>Hugging Face</dt><dd><a href="https://huggingface.co/chad22">chad22 ↗</a></dd></div>
+        </dl>
       </div></div><a class="pill" href="#bench">Go to the desk</a></nav>
   </header>
 </div></div>
