@@ -475,12 +475,13 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
         <div>
           <span class="mono">Live · the real network</span>
           <h3>Watch it play</h3>
-          <p>This is the actual hand-written network, running in your browser: 2,077 weights that are not zero, each one typed in on purpose. It reads the board and picks left, right or stay.</p>
+          <p>This is the actual hand-written network, running in your browser: 2,351 weights that are not zero, each one put there on purpose. It reads the board and picks left, right or stay.</p>
           <div class="stats"><div><b id="gs">0</b><span class="mono">Score</span></div><div><b id="gb">0</b><span class="mono">Best</span></div><div><b id="gn">0</b><span class="mono">Games</span></div></div>
           <div class="pills" id="gmode"><button type="button" data-m="net" aria-pressed="true">Network plays</button><button type="button" data-m="you" aria-pressed="false">You play</button><button type="button" id="gpause">Pause</button></div>
           <div class="pills" id="gspeed"><button type="button" data-t="110" aria-pressed="true">Slow</button><button type="button" data-t="35" aria-pressed="false">Fast</button><button type="button" data-t="4" aria-pressed="false">Blur</button></div>
           <div class="hands" id="hands" hidden><button type="button" data-a="1" aria-label="Move left">←</button><button type="button" data-a="3" aria-label="Move right">→</button></div>
           <label class="sw" for="sticky"><input type="checkbox" id="sticky" checked> Sticky controls: one move in ten repeats the last one</label>
+          <p class="by" style="font-size:.8rem;color:var(--ink-2)">The game is MinAtar’s Breakout, ported to run here. MinAtar is GPL-3.0.</p>
           <p class="note" id="gnote">With sticky controls on, this is how it was scored. Turn them off and it stops losing the ball.</p>
         </div>
       </div>
@@ -723,23 +724,55 @@ const P=[
    ["How it picks a machine","For each request it lists the machines that can serve that model and drops any that are offline, in game mode or strained. Of the rest it prefers one that already has the model loaded, and among those the one with the fewest requests in flight. If nothing is loaded, it starts the one used least recently."],
    ["Models come and go","A model loads the first time it is asked for and unloads after it has sat idle for 90 minutes. On the 12 GB card the chat model and the image model take turns, because both do not fit at once."],
    ["Health, every 10 seconds","The router snapshots every machine every 10 seconds. A hardware video-encode session on the PC means I am streaming a game: the PC is marked as gaming within about 10 seconds, new jobs avoid it, and its models unload. It rejoins about 10 seconds after I stop."],
-   ["The governor","A second watcher reads the laptop every 10 seconds and the other machines every 60. A machine that runs hot or short on memory is marked strained for at least 3 minutes and gets no new AI work. Long training runs are paused when fans spin up or the laptop is on battery, and resume after 5 calm minutes."],
+   ["The governor","A second watcher reads the laptop every 10 seconds and the other machines every 60. A machine that runs hot or short on memory is marked strained for at least 3 minutes and gets no new AI work. Long training runs are paused when the laptop’s memory turns critical or anything runs hot, and resume after 5 calm minutes."],
    ["Jobs","A shell job runs one command on the chosen machines at once. A batch job puts many commands in one queue and the machines pull from it, so a fast machine simply takes more. Each job has an id, a state and a log saved to disk, so history survives a restart."]]},
  {id:"garden",art:"Hanging wisteria",cat:"Personal UI",name:"Garden",c:"--p1",state:"Running",
   what:"A personal UI I made. One Mac app with a page for everything I run at home, so I never need a terminal to use it. There is a phone version too.",
-  facts:[["Themes","8, plus text size, spacing and corners"],["Phone","Pocket Garden, served from Laptop 1"]]},
+  facts:[["Themes","8, plus text size, spacing and corners"],["Phone","Pocket Garden, served from Laptop 1"]],
+  how:[["One file per app", "Each service is a single compose file, deployed to whichever machine hosts it. Large data sits on a hard drive. Small, critical state such as settings and databases sits on the SSD, where the nightly backup covers it."],
+   ["Private by default", "Every service listens only on its own machine and is published over my private network with HTTPS. Nothing is on the open internet."],
+   ["What it runs", "Photos, films and music, passwords, recipes, podcasts and audiobooks, notes, scanned documents, and an offline copy of Wikipedia. All open-source apps, all at home."],
+   ["The phone version", "Pocket Garden is an installable web app with four tabs: Today, for the things only I can do and the downloads waiting on my approval; Apps, with an up or down dot for each; Share, which takes the phone’s share sheet and sends a link or file to the right app; and House, for the machines and drives."],
+   ["When a drive died", "One laptop’s hard drive failed with 847 reallocated sectors. The four apps that kept their data on it moved to the PC. That is where the rule came from: check drive health first, one throttled copy at a time."],
+   ["Backups that get tested", "Backups run every night from each machine, and a restore test runs every Sunday. A backup nobody has restored from is only a hope."]]},
  {id:"transcripts",art:"Two songbirds on a branch",cat:"Speech",name:"Transcripts",c:"--p4",state:"Running",
   what:"Turns a recording into a script with everyone’s name on their lines. Three speech models listen separately and their results are cross-checked. Listen along, fix anything, export to Word. Nothing is uploaded.",
-  facts:[["Passes","Qwen3-ASR, Parakeet, Whisper"],["Input","Files, or a shared YouTube or TikTok link from the phone"],["Runs as","A service that starts at login"]]},
+  facts:[["Passes","Qwen3-ASR, Parakeet, Whisper"],["Input","Files, or a shared YouTube or TikTok link from the phone"],["Runs as","A service that starts at login"]],
+  how:[["Three listeners", "Every recording is transcribed three separate ways: Qwen3-ASR and Parakeet on the laptop, and Whisper on the PC and the old laptops."],
+   ["How they check each other", "Words are lined up across the three. When two agree against the third, the majority wins. A word that no other pass confirms is underlined so you know to listen to it. On a 31-minute test interview, 99.96% of words were confirmed and 2 were left unsure."],
+   ["The farm", "A recording is cut at natural pauses into pieces of about four minutes, and all four machines pull pieces from one queue. An idle machine re-runs the slowest piece still in progress and the first answer wins. A machine that fails drops out and its piece goes back in the queue. A 31-minute recording takes about 95 seconds."],
+   ["Who is speaking", "Speech is segmented, each stretch gets a voiceprint, and the voiceprints are clustered into people, all locally. Named voices are remembered, so later recordings label the same people automatically."],
+   ["Measured against humans", "On two meeting recordings with human word-level transcripts, word error fell from 22.5% to 18.2%. The stricter score, right word and right speaker, went from 68.0% wrong to 28.9% wrong."],
+   ["What did not help", "I tried other speaker-embedding models and a newer speech model. They scored worse or tied, so they are not in it."]]},
  {id:"voice-hands",art:"A violet bloom on black",cat:"Voice",name:"Voice with Hands",c:"--p2",state:"v3.0.0",
   what:"A Mac app for making diagrams, charts and paintings by talking. Every part of a picture is a named layer, so you change things by name: “moon lower”, “make the sky darker”. It all runs on the Mac.",
-  facts:[["Built with","Rust and Tauri"],["Ways in","A scene, rules that draw, or shape by shape on a lettered grid"],["Optional","Eye tracking through the laptop camera"]]},
+  facts:[["Built with","Rust and Tauri"],["Ways in","A scene, rules that draw, or shape by shape on a lettered grid"],["Optional","Eye tracking through the laptop camera"]],
+  how:[["Fast commands skip the model", "“Moon lower”, “make it bigger”, “undo”, “bring the trees to the front”: these are parsed directly and happen at once, with no model involved."],
+   ["Everything else becomes edits", "A request the parser does not know goes to a model running on the laptop. It comes back as edits to named layers and never as a whole new picture, so the rest of the painting stays put. Garbled output is repaired or asked for once more."],
+   ["Model-written code is boxed in", "When the model writes drawing code, that code runs in a separate frame loaded from a different local address, with all network access blocked. It cannot reach the app around it."],
+   ["Pick, don’t describe", "“Show me options” paints four versions as thumbnails and you say a number. The same works for colours, layouts and starting points. Choosing is easier than describing."],
+   ["Painting light", "The brush library mixes colour like pigment, which can only darken, so light colours vanish on dark paper. Glows and auroras are painted as real light, added between the brush layers."],
+   ["The app itself", "A Rust and Tauri shell. Speech-to-text and the model both run on the laptop. Eye tracking through the camera is optional. Saves go up to 4096 pixels, and it can replay a painting as a time-lapse video."]]},
  {id:"weightspace",art:"A grid of small blossoms",cat:"Experiment",name:"Hand-written Breakout net",c:"--p7",state:"Result in",
   what:"A reproduction of MIT CSAIL’s weight-space programming experiment: a Breakout policy where every weight is written directly, with no optimizer, data or gradient descent. My one-shot attempt lost badly. Two rounds of watching it fail brought it to 456.3 against the paper’s 517.4.",
-  facts:[["Network","600 → 32 → 32 → 6, tanh"],["Scoring","1,000 games, sticky actions 0.1"],["Best","456.3 ± 9.3 (paper: 517.4, one shot)"]]},
+  facts:[["Network","600 → 32 → 32 → 6, tanh"],["Scoring","1,000 games, sticky actions 0.1"],["Best","456.3 ± 9.3 (paper: 517.4, one shot)"]],
+  how:[["The rule inside the network", "Steer for the column where the ball will next reach the paddle’s row. When the ball is falling the answer is exact, folded at the walls."],
+   ["The one assumption that mattered", "When the ball is rising, assume it turns at the lowest row a brick could be in, since bricks only ever sit in rows 1 to 3. That single assumption is worth most of the jump from 76 to 456."],
+   ["Letting the input do the arithmetic", "The ball and its trail arrive as one-hot cells, so a single linear unit can read the landing column straight off them. The ball-cell weights are x(9−y) and the trail-cell weights −x(7−y). Multiplying direction by distance needs no hidden unit."],
+   ["Walls", "Step units say which side of a wall the column falls on, and six comparison units per case apply the fold. After a wall hit the trail shows no sideways move; without handling that case the score drops to 27."],
+   ["How big it is", "600 inputs, two hidden layers of 32, 6 outputs. 2,351 of its 20,486 weights are not zero."],
+   ["Checked against plain code", "I wrote the same rule as ordinary Python first. The network matches it on all 481,820 game states I checked."],
+   ["What did not work", "I tried the same idea on BMO’s voice model, to remove its habit of looping. I found a direction that separates looping words from fresh ones, but editing it out did not fix the loop."]]},
  {id:"bmo",art:"A sleeping orange cat",cat:"Robot",name:"BMO",c:"--p5",state:"In progress",
   what:"A two-wheel balancing robot with a face, camera, mic and speaker. A Raspberry Pi runs the face; an ESP32 is meant to run the balance loop. Its voice is a full-duplex speech model on the Mac that listens while it talks, streamed to the robot over the home network.",
-  facts:[["Voice model","PersonaPlex 7B with my own trained adapter, public on Hugging Face"],["Voice speed","60.8 ms per frame; real time needs under 80"],["Reply delay","0.47 to 0.62 s after you stop talking"],["Missing","No CAD files and no verified balance firmware yet"]]},
+  facts:[["Voice model","PersonaPlex 7B with my own trained adapter, public on Hugging Face"],["Voice speed","60.8 ms per frame; real time needs under 80"],["Reply delay","0.47 to 0.62 s after you stop talking"],["Missing","No CAD files and no verified balance firmware yet"]],
+  how:[["The model", "PersonaPlex, a 7-billion-parameter speech model built on Kyutai’s Moshi. It is full duplex: it hears and speaks at once, in 80 ms frames, and never waits for you to finish. I run it at 4-bit precision."],
+   ["Making it real time", "The first port ran at 181 ms a frame, more than twice too slow. Moving it to a faster runtime brought it to 60.8 ms, under the 80 ms clock."],
+   ["Where the delay comes from", "About 5 ms of network, about 61 ms of computing, and 160 ms from the model’s own two-frame look-ahead. BMO starts answering 0.47 to 0.62 seconds after you stop talking."],
+   ["The adapter", "A LoRA of rank 64, about 192 million trained parameters, on top of the frozen model. It trains on the 3060 at 8.2 GB."],
+   ["Trunk, then branches", "A supervised trunk of 300 steps, then short reinforcement-learning branches of 40 steps each. Every branch is held near the trunk, and a guard reverts and halves the learning rate after two bad checks. Rewards cover sounding like BMO, taking turns on time, and staying in character."],
+   ["A four-minute memory", "The model only holds about four minutes. Every two and a half to three and a half minutes, at a quiet moment, the server rebuilds BMO and replays the last 30 seconds exactly, so a long talk carries on."],
+   ["Two homes", "It runs on the laptop’s Apple chip and on the PC’s 3060, where each frame takes about 48 ms. Sound travels as Opus audio over one connection, both ways at once."]]},
  {id:"painter",art:"Sunset over the sea",cat:"Art model",name:"Painter",c:"--p8",state:"Private",
   what:"A 4-billion-parameter model fine-tuned to write watercolor and ink brush code that paints any prompt. The target is a set of AI-assisted teacher paintings. The test is blind: I pick between the small model and the teacher, and 50% means parity.",
   facts:[["Base","Qwen3-4B"],["Training","Fine-tune, then loops that paint, get rated and retrain"],["Release","Stays private"]],
@@ -753,13 +786,33 @@ const P=[
    ["Where it runs","Training on the laptop. The judge, a vision model, on the 3060. Rendering in headless browsers on the two old laptops. The mesh router ties them together."]]},
  {id:"nmr",art:"A spiral of grey petals",cat:"Benchmark and proofs",name:"NMR + Proofs",c:"--p6",state:"Complete research so far",
   what:"New Math Reasoning asks one question: can a model invent mathematics that holds up, is sharp, and is new? A computer check tries to break each idea first, then a judge scores it. Alongside the benchmark sit the three pieces of mathematics that came out of it: two proofs and the murmurations pilot.",
-  facts:[["Proof 1","A reciprocity law for a double Dedekind sum"],["Proof 2","The cusp derivative of a trace family is ζ(−1)"],["Pilots","Knots: the slope follows a Fourier mode of the signature. Murmurations: a per-curve amplitude law"],["Benchmark","391 conjectures from 8 models across 54 fields; 190 passed the check; none reached rung 2"],["Long runs","A Fable run places itself at rung 3, not yet judged blind"]]},
+  facts:[["Proof 1","A reciprocity law for a double Dedekind sum"],["Proof 2","The cusp derivative of a trace family is ζ(−1)"],["Pilots","Knots: the slope follows a Fourier mode of the signature. Murmurations: a per-curve amplitude law"],["Benchmark","391 conjectures from 8 models across 54 fields; 190 passed the check; none reached rung 2"],["Long runs","A Fable run places itself at rung 3, not yet judged blind"]],
+  how:[["From field to conjecture", "For each of 54 fields, a model is asked for a conjecture and for a test a program can run. The program checks it over a wide range, often thousands of cases. One counterexample ends it."],
+   ["Sharpness by nudging", "The statement is nudged into nearby versions: a bound loosened, a constant shifted. If those versions fail, the original was sharp. If they all still hold, it was claiming less than it could."],
+   ["Is it already known?", "An automatic search of the integer-sequence database and of arXiv runs first. The judges then verify what the search says, since a lookup can be wrong in either direction."],
+   ["Blind judges", "Judges do not see which model wrote a conjecture. One batch of 179 went to 12 of them. They try a short proof first, then rate novelty and interest out of 10 and place the result on the ladder."],
+   ["Tests frozen in advance", "For the long runs, predictions for untouched cases are written down and fingerprinted with a hash before anything is computed. The result cannot be adjusted afterwards to fit."],
+   ["Why so many parts", "Each part catches a failure a single judge would miss: false statements, loose ones, known ones, and results tuned to their own data."]]},
  {id:"warden",art:"A snowy forest at sunset",cat:"Keeping it alive",name:"Warden and Governor",c:"--p3",state:"Running",
   what:"Two watchers. The warden lives on an always-on laptop: it checks every service, fixes what it safely can from a runbook, keeps a journal of changes and pushes alerts to my phone. The governor watches heat and memory, and makes new AI jobs wait when a machine is strained.",
-  facts:[["Warden","Service checks, status page, runbook fixes, phone alerts"],["Governor","Heat and memory pressure, per machine"],["Why","I lost a hard drive to careless bulk copies"]]},
+  facts:[["Warden","Service checks, status page, runbook fixes, phone alerts"],["Governor","Heat and memory pressure, per machine"],["Why","I lost a hard drive to careless bulk copies"]],
+  how:[["What the warden checks, every minute", "On the PC: that Docker is running and its containers are healthy, that the game-streaming service has not wedged, the GPU temperature, free space and health on every drive, and any new antivirus detection. On the laptops: disk space, drive health every 30 minutes, failed login attempts and GPU temperature. On the network: any new device that joins."],
+   ["When it speaks up", "A problem has to be seen twice in a row before it alerts, so one bad reading does not wake me. A new device on the network alerts at once. A follow-up goes out when the problem clears. Alerts arrive as push notifications on my phone."],
+   ["What it fixes by itself", "Only things that can be undone, at most once every 15 minutes, and never on a machine someone has locked. It restarts Docker on the PC, restarts the streaming service when it is wedged and nobody is streaming, and wakes the PC over the network if it stops answering. That last alert carries two buttons: wake it, or keep it off for 12 hours."],
+   ["Locks and a journal", "Before an agent changes a machine it has to take a lock. If someone else holds it, the request is refused. It then writes what it changed into a journal and releases the lock. That is how several agents and I work on the same machines without colliding."],
+   ["Downloads need my tap", "An agent can only ask for a download. The warden resolves every redirect, checks each hop is a public address, and pins the connection to that address. Playlists, live streams and anything over 60 GB are refused. I get a push with the facts first and Approve or Deny buttons carrying a one-time token. Once approved it runs at idle priority, capped at 20 MB a second, and only while the drive is healthy with 200 GB free."],
+   ["What the governor reads", "The laptop every 10 seconds and the other machines every 60. Each reading has a warning line and a critical line: laptop free memory at 12% and 7%, the 3060 at 83 and 88 °C, the PC’s committed memory at 85% and 93%, the old laptops’ free memory at 0.8 and 0.4 GB."],
+   ["What strained means", "A machine stays strained for 3 minutes after its last bad reading. The router keeps new jobs, the image model and the transcriber off it. Long training runs are paused in place with a stop signal, so nothing is lost and the step simply waits. They resume after 5 calm minutes."],
+   ["A lesson from getting it wrong", "I first judged the laptop by how much swap it was using. macOS keeps swap long after the pressure has passed, so the laptop was marked strained 60% of the time with a quarter of its memory free. It now reads the operating system’s own pressure level."]]},
  {id:"evo",art:"Butterflies in ink",cat:"Simulation",name:"Evo",c:"--p1",state:"Live on the bench",
   what:"An evolutionary economy. A hundred simulated agents try to earn a living in a made-up gig market. Any agent that cannot clear $3.92 a day is culled; survivors are copied with small mutations. Run it long enough and strategies evolve.",
-  facts:[["Population","100 agents"],["Cull line","$3.92 per simulated day"],["Genome","Five numbers per agent. Evolution, with no neural net"],["Money","Simulated on purpose: real money would select for scams"]]}
+  facts:[["Population","100 agents"],["Cull line","$3.92 per simulated day"],["Genome","Five numbers per agent. Evolution, with no neural net"],["Money","Simulated on purpose: real money would select for scams"]],
+  how:[["The genome", "Five numbers per agent: how much risk it tolerates, how much effort it spends in a day, how greedy it is for raw reward over expected value, how much it avoids repeating a job type, and its appetite for each of four job types."],
+   ["The market", "Every day 40 gigs appear across four types. Micro tasks pay about $0.60 and fail 5% of the time. Arbitrage pays about $7 and fails 60% of the time. Content and data work sit in between. Each gig costs effort."],
+   ["A working day", "An agent scores every gig using its genome, takes the best one it can still afford in effort, and repeats until its effort budget runs out. Effort and simply being alive both cost money."],
+   ["Selection", "Fitness is the mean of five simulated days. Any agent under $3.92 a day is removed. Survivors carry over unchanged, and the empty places are filled with their offspring: the further above the line an agent is, the more offspring it gets."],
+   ["Mutation", "Each offspring’s numbers are nudged by a small random amount. One time in ten the nudge is four times larger, which keeps the population from settling too early. If every agent dies, a fresh random population starts."],
+   ["Why the money is fake", "Pointing self-copying agents at real money and telling them to earn or die would select for scams, since those pay best for the least effort. Simulating the market keeps the experiment honest and safe."]]}
 ];
 const $=id=>document.getElementById(id);
 const el=(t,a={},h="")=>{const e=document.createElement(t);Object.assign(e,a);if(h)e.innerHTML=h;return e};
@@ -777,7 +830,7 @@ function show(id,push){
   if(pb&&push)sc.scrollTo({left:pb.offsetLeft-sc.clientWidth/2+pb.clientWidth/2,behavior:"smooth"});
   $("sheet").innerHTML=`<div><span class="mono">${p.cat}</span><h3>${p.name}</h3><p>${p.what}</p><span class="chip">${p.state}</span>${GO[p.id]?`<button type="button" class="go" data-go="${p.id}">${GO[p.id][2]}</button>`:""}</div>
    <div><dl>${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div>`+
-   (p.how?`<details class="how"><summary>How it works, in detail</summary><ol>${p.how.map(h=>`<li><b>${h[0]}.</b> ${h[1]}</li>`).join("")}</ol></details>`:"");
+   (p.how?`<details class="how"><summary>Technical background</summary><ol>${p.how.map(h=>`<li><b>${h[0]}.</b> ${h[1]}</li>`).join("")}</ol></details>`:"");
   if(push){try{history.replaceState(null,"","#"+p.id)}catch(e){}}
 }
 P.forEach(p=>{const b=el("button",{className:"print",type:"button"},`<img src="art/${p.id}.jpg" alt="${p.art}" width="420" height="420"><div><span class="mono">${p.cat}</span><strong>${p.name}</strong></div>`);
