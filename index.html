@@ -523,7 +523,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
       <div class="toy" data-x="tries">
         <span class="mono">Weight-space programming</span>
         <h3>A network written by hand</h3>
-        <p>Breakout scores over 1,000 games. No training: every weight was typed in. Step through my three tries.</p>
+        <p>Average Breakout score over 1,000 games: 456, against 517 for the trained network in the MinAtar paper. No training: every weight was typed in. Step through my three tries.</p>
         <div class="pills" id="vers"></div>
         <div class="bars" id="bars"></div>
         <p class="note" id="vernote"></p>
@@ -554,7 +554,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
         <code>listening score 0.483 → 0.670</code>
         <p class="by">That run ended at step 30 when the PC lost power. Twenty generations later, the adapter that runs today has the voice built in.</p>
         <p><a class="out" href="https://huggingface.co/chad22/bmo-voice-model">Download the model on Hugging Face ↗</a></p>
-        <p class="by">Licence: CC BY-NC 4.0. There is also a <a href="https://github.com/anoynomou/PROJECT-BMO/tree/main/ai-code/voice-model">copy on GitHub</a>.</p>
+        <p class="by">Licence: CC BY-NC 4.0. There is also a <a href="https://github.com/anoynomou/PROJECT-BMO/tree/main/ai-code/voice-model">copy on GitHub</a>, in my partner’s BMO robot repo.</p>
       </div>
     </div>
   </section>
@@ -700,7 +700,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
   <section id="ledger" class="view">
     <div class="head">
       <h2>The project files</h2>
-      <p>Where each thing stands on December 2, 2026.</p>
+      <p>Where each thing stands on December 4, 2026.</p>
       <div class="pills" id="lfilter" style="margin-top:8px"></div>
     </div>
     <div class="tbl"><table>
@@ -711,7 +711,7 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
 
 </div></div></div>
 <div class="wrap">
-  <footer><span>Chad Rothstein · chadrothstein5@gmail.com</span><span class="find"><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a><a href="https://github.com/anoynomou/PROJECT-BMO">BMO robot repo ↗</a></span></footer>
+  <footer><span>Chad Rothstein · chadrothstein5@gmail.com</span><span class="find"><a href="https://github.com/chadrothstein5-jpg">GitHub ↗</a><a href="https://huggingface.co/chad22">Hugging Face ↗</a><a href="https://github.com/anoynomou/PROJECT-BMO">BMO robot repo (my partner’s) ↗</a></span></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -1105,7 +1105,7 @@ $("rclose").onclick=()=>{$("reader").hidden=true;$("desk").scrollIntoView()};
 const T=[
  {n:"How I work",h:"I build things to see if they work.",p:"It starts with an idea. I write out the pieces and design the systems I think the idea needs. Then I ask AI for a physical version of what I have in mind: something real I can run. From there I iterate, changing it and running it again until it does what I pictured. That gives me my data, and the data becomes a paper or a published result.</p><p>I have cerebral palsy. I know HTML and I’m dabbling in Python and C. I can write code by hand, but typing for hours is physically hard on me. Directing AI to do the typing is how I get to build at the speed I think.",l:[]},
  {n:"The machines",h:"Old hardware, kept alive.",p:"I want this kind of work to be something ordinary people can run at home without wrecking their computers. I killed one laptop’s hard drive with bulk copies and learned to check drive health first. A governor now watches heat and memory, and new jobs wait when a machine is strained.",l:[["Laptop","M5 Pro, 48 GB"],["Gaming PC","RTX 3060, 12 GB"],["Two old laptops","GTX 1650, 4 GB each"]]},
- {n:"Elsewhere",h:"Letters & links",p:"Where the code and the models live.",l:[["GitHub","chadrothstein5-jpg ↗","https://github.com/chadrothstein5-jpg"],["Hugging Face","chad22 ↗","https://huggingface.co/chad22"],["BMO robot repo","anoynomou/PROJECT-BMO ↗","https://github.com/anoynomou/PROJECT-BMO"]]},
+ {n:"Elsewhere",h:"Letters & links",p:"Where the code and the models live.",l:[["GitHub","chadrothstein5-jpg ↗","https://github.com/chadrothstein5-jpg"],["Hugging Face","chad22 ↗","https://huggingface.co/chad22"],["BMO robot repo","my partner’s, anoynomou/PROJECT-BMO ↗","https://github.com/anoynomou/PROJECT-BMO"]]},
  {n:"Off the clock",h:"Off the clock",p:"Games, mostly, and sometimes streaming them.",l:[["Phantom Blade Zero","running on the Mac at a steady 60"],["Starfield","an 81-mod pack I put together"],["Twitch","Just Chatting and gaming scenes in OBS"]]}];
 function tab(i){
   const t=T[i];[...$("tabs").children].forEach((b,k)=>b.setAttribute("aria-selected",k===i));
