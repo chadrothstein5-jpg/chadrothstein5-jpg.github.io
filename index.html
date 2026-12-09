@@ -812,13 +812,20 @@ const P=[
    ["A working day", "An agent scores every gig using its genome, takes the best one it can still afford in effort, and repeats until its effort budget runs out. Effort and simply being alive both cost money."],
    ["Selection", "Fitness is the mean of five simulated days. Any agent under $3.92 a day is removed. Survivors carry over unchanged, and the empty places are filled with their offspring: the further above the line an agent is, the more offspring it gets."],
    ["Mutation", "Each offspring’s numbers are nudged by a small random amount. One time in ten the nudge is four times larger, which keeps the population from settling too early. If every agent dies, a fresh random population starts."],
-   ["Why the money is fake", "Pointing self-copying agents at real money and telling them to earn or die would select for scams, since those pay best for the least effort. Simulating the market keeps the experiment honest and safe."]]}
+   ["Why the money is fake", "Pointing self-copying agents at real money and telling them to earn or die would select for scams, since those pay best for the least effort. Simulating the market keeps the experiment honest and safe."]]},
+ {id:"speed",art:"Watercolour swirls cut by fast black strokes",cat:"Speed test",name:"Speed",c:"--p2",state:"Live",
+  what:"How fast a 35-billion-parameter model can write on one laptop. Real runs recorded on my Mac and replayed at the exact speed they happened: up to 511 tokens a second on one reply, and five whole websites written at once.",
+  facts:[["Machine","M5 Pro, 48 GB"],["Model","Qwen4 35B-A3B, 2-bit, served by Splash"],["Fastest single reply","511 tokens a second"],["Five sites at once","22,590 tokens in 53 seconds"]],
+  how:[["A draft model guesses ahead","A small draft model proposes several tokens at once and the big model checks them in one pass. It keeps the guesses up to the first wrong one, so the output is exactly what the big model would have written alone."],
+   ["Predictable text is fastest","Repeating a line or editing code that already exists lets the draft guess almost everything. A fresh short story is the slowest, around 120 tokens a second, because the guesses miss early."],
+   ["Many at once","The server can write up to eight replies side by side. Each one slows a little, but together they go much faster: about 220 tokens a second for one, 580 for eight."],
+   ["What I tried that did nothing","Higher-precision KV cache, higher-precision activations, a smaller context and bigger draft blocks all left the speed where it was. The limit is how often the draft guesses right."]]}
 ];
 const $=id=>document.getElementById(id);
 const el=(t,a={},h="")=>{const e=document.createElement(t);Object.assign(e,a);if(h)e.innerHTML=h;return e};
 
 const GO={mesh:["bench","router","Try the router →"],weightspace:["bench","game","Watch it play →"],evo:["bench","evo","Watch it evolve →"],
-  bmo:["bmo",null,"Talk to BMO →"],painter:["wall",null,"See the paintings →"],nmr:["files",null,"Read the proofs →"],warden:["notebook",null,"About the machines →"]};
+  bmo:["bmo",null,"Talk to BMO →"],painter:["wall",null,"See the paintings →"],nmr:["files",null,"Read the proofs →"],warden:["notebook",null,"About the machines →"],speed:["url","speed/","Watch it write →"]};
 let cur=0;
 function show(id,push){
   const p=P.find(x=>x.id===id)||P[0];
@@ -853,7 +860,7 @@ $("pilist").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX
 $("pibtn").onclick=()=>piOpen(!$("pishell").classList.contains("open"));
 addEventListener("click",e=>{if(!e.target.closest(".pindex"))piOpen(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.contains("open")){piOpen(false);$("pibtn").focus()}});
-$("sgo").onclick=()=>{const g=GO[P[cur].id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
+$("sgo").onclick=()=>{const g=GO[P[cur].id];if(g&&g[0]==="url"){location.href=g[1];return}if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
 $("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
 $("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
 const cOpen=on=>{$("cpanel").hidden=!on;$("cbtn").setAttribute("aria-expanded",on)};
@@ -1129,6 +1136,7 @@ const KIND={"Hand-written Breakout net":"Research","Painter":"Research","Evo":"R
  ["Painter","Private","Training loops built and run. The model is not published."],
  ["Warden and Governor","Running","The governor service is loaded on the Mac. The warden runs on the always-on laptop."],
  ["Evo","Experiment","Runs live on the bench. Evolution over a five-number genome."],
+ ["Speed","Live","Replays of real runs on the Mac: 511 tokens a second on one reply, five websites written at once."],
  ["NMR + Proofs","Paper in draft","This is the complete research so far: two capstone proofs, the knots and murmurations pilots, 391 short conjectures with none at rung 2, and one Fable run that places itself at rung 3."]
 ].forEach(r=>{const tr=el("tr",{},r.map(c=>`<td>${c}</td>`).join(""));tr.dataset.k=KIND[r[0]]||"Home systems";$("rows").append(tr)});
 ["All","Home systems","Research","Robot"].forEach((k,i)=>{const b=el("button",{type:"button",textContent:k});b.setAttribute("aria-pressed",i===0);
