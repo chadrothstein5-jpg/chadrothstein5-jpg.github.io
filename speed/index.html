@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speed · Chad Rothstein</title>
+<meta name="description" content="A 35-billion-parameter language model running on one laptop, replayed at the exact speed it wrote.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;
+  --paper:#141928;--paper-2:#1b2236;--card:#1f2740;--ink:#e9ecf7;--ink-2:#a6aeca;--line:#353f60;--accent:#9fb0ff;--room:#0c101c;
+  --display:"Bricolage Grotesque","Avenir Next",Arial,sans-serif;--body:"DM Sans","Helvetica Neue",Arial,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+.back{font:500 .92rem var(--body);text-decoration:none;color:var(--ink-2)}
+.back:hover{color:var(--ink)}
+h1{font:750 clamp(2.4rem,6vw,4rem)/1 var(--display);letter-spacing:-.02em;margin:22px 0 10px}
+.lede{color:var(--ink-2);font-size:1.12rem;max-width:40em;margin:0 0 28px}
+.runs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.run{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 .95rem var(--body);padding:8px 16px;border-radius:99px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.run small{font:400 .8rem var(--mono);color:var(--ink-2)}
+.run:hover{border-color:var(--ink-2)}
+.run[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--room)}
+.run[aria-pressed="true"] small{color:var(--room);opacity:.75}
+.stage{background:var(--room);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.meter{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:end;padding:22px 26px 16px;border-bottom:1px solid var(--line)}
+.big{font:750 clamp(3rem,9vw,5.6rem)/.9 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{font:500 1.05rem var(--body);color:var(--ink-2);letter-spacing:0;margin-left:8px}
+canvas{width:100%;height:64px;display:block}
+.stats{text-align:right;font:400 .9rem/1.6 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats b{color:var(--ink);font-weight:500}
+.prompt{padding:12px 26px;font-size:.92rem;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prompt b{color:var(--ink);font-weight:500}
+.panes{display:grid;grid-template-columns:1fr;height:min(62vh,620px)}
+.panes.site{grid-template-columns:1fr 1fr}
+pre{margin:0;padding:18px 26px;overflow:auto;font:400 .82rem/1.55 var(--mono);color:#cfd6ee;white-space:pre-wrap;overflow-wrap:anywhere}
+.story pre{font:400 1.02rem/1.7 var(--body);color:var(--ink);max-width:44em}
+iframe{border:0;width:100%;height:100%;background:#fff;border-left:1px solid var(--line);display:none}
+.panes.site iframe{display:block}
+.grid8{display:none;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1px;background:var(--line);min-height:0}
+.panes.par .grid8{display:grid}.panes.par #out{display:none}
+.five{display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px;padding:10px;background:var(--room)}
+.panes.five5{grid-template-columns:1fr}.panes.five5 .five{display:grid}.panes.five5 #out,.panes.five5 #site{display:none}
+.tile{position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.tile iframe{display:block;position:absolute;top:0;left:0;width:300%;height:300%;transform:scale(.3333);transform-origin:0 0;border:0;pointer-events:none}
+.tile b{position:absolute;left:8px;bottom:8px;z-index:1;font:500 .72rem var(--mono);background:rgba(11,15,23,.85);color:#fff;padding:3px 8px;border-radius:99px}
+.tile.done b{color:var(--accent)}
+.tile.note{background:transparent;border:0;display:flex;flex-direction:column;justify-content:center;gap:6px;font:.8rem var(--mono);color:var(--muted);padding:0 8px}
+.grid8 pre{background:var(--room);padding:8px 10px;font-size:.66rem;line-height:1.4;overflow:hidden;position:relative}
+.grid8 pre::before{content:attr(data-k);position:sticky;top:0;float:right;font:500 .7rem var(--mono);color:var(--accent);background:var(--room);padding:0 0 2px 6px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 26px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink-2)}
+.ctl{border:0;background:var(--ink);color:var(--room);font:700 .95rem var(--body);padding:9px 20px;border-radius:99px;cursor:pointer}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;margin-top:40px}
+.how h2{font:650 1.15rem var(--display);margin:0 0 6px}
+.how p{margin:0;color:var(--ink-2);font-size:.97rem}
+footer{margin-top:44px;color:var(--ink-2);font-size:.85rem}
+@media (max-width:760px){.meter{grid-template-columns:1fr;gap:10px}.stats{text-align:left}.panes.site{grid-template-columns:1fr;grid-template-rows:1fr 1fr}iframe{border-left:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Chad Rothstein</a>
+  <h1>Speed</h1>
+  <p class="lede">A 35-billion-parameter language model on one laptop, no cloud. These are real runs, recorded on my Mac and replayed here at the exact speed they were written.</p>
+
+  <div class="runs" id="runs" role="group" aria-label="Recorded runs"></div>
+
+  <div class="stage">
+    <div class="meter">
+      <div class="big" id="tps" aria-live="off">0<span>tokens / s</span></div>
+      <canvas id="spark" aria-hidden="true"></canvas>
+      <div class="stats"><b id="tok">0</b> tokens · <b id="secs">0.0</b> s<br>peak <b id="peak">–</b> tok/s (½ s)<br>first token <b id="first">–</b></div>
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <div class="panes" id="panes"><pre id="out"></pre><div class="grid8" id="grid"></div><div class="five" id="five"></div><iframe id="site" sandbox="allow-scripts" title="The website as it is written"></iframe></div>
+    <div class="bar"><span id="note">Replayed from a recording at real speed.</span><button class="ctl" id="ctl">Replay</button></div>
+  </div>
+
+  <div class="how">
+    <div><h2>The machine</h2><p>A MacBook Pro with an M5 Pro chip and 48 GB of memory. The model and everything around it run on it; this page only replays what it recorded.</p></div>
+    <div><h2>The model</h2><p>Qwen4 35B-A3B, an open model that uses about 3 billion of its 35 billion parameters per word. Here it's Unsloth's 2-bit version (UD-IQ2_M), trimmed for speed, served by Splash.</p></div>
+    <div><h2>Eight at once</h2><p>Splash can write up to eight replies side by side, each a little slower but far faster together. So one website goes to eight writers, one section each, all sharing the same base styles, and the page assembles as they finish.</p></div>
+    <div><h2>Why it's fast</h2><p>A small draft model guesses several tokens ahead and the big one checks them all at once. Predictable text goes fastest: repeating a line, editing code that already exists, or remixing a finished website. Plain storytelling goes slowest. The big number is the average over the run; the peak is its fastest half second.</p></div>
+  </div>
+  <footer>Recorded December 8 and 9, 2026. A token is about three quarters of a word.</footer>
+</div>
+<script>
+const RUNS=[
+ {id:"five",label:"Five websites at once",kind:"five"},
+ {id:"par-bakery",label:"8 writers, one website: bakery",kind:"par"},
+ {id:"par-observatory",label:"8 writers, one website: observatory",kind:"par"},
+ {id:"repeat",label:"Repeat a line",kind:"code"},
+ {id:"edit",label:"Edit code",kind:"code"},
+ {id:"table",label:"Times table",kind:"code"},
+ {id:"remix-jazz",label:"Remix a website: jazz club",kind:"site"},
+ {id:"remix-bikes",label:"Remix a website: bike shop",kind:"site"},
+ {id:"code",label:"Write code",kind:"code"},
+ {id:"site-observatory",label:"New website: observatory",kind:"site"},
+ {id:"site-bakery",label:"New website: bakery",kind:"site"},
+ {id:"story-retell",label:"Retell a story",kind:"story"},
+ {id:"story",label:"Short story",kind:"story"}];
+const $=id=>document.getElementById(id),cache={};
+let cur=null,data=null,raf=0,start=0,i=0,text="",lastPaint=0,pts=[],win=[],peak=0;
+function rate(d){const c=d.chunks;return d.tokens/((c[c.length-1][0]-c[0][0])/1000)}
+async function load(id){if(!cache[id]){const d=await (await fetch("runs/"+id+".json")).json();
+  if(d.parts){d.chunks=d.parts.flatMap((p,k)=>p.chunks.map(c=>[c[0],c[1],k])).sort((a,b)=>a[0]-b[0])}cache[id]=d}return cache[id]}
+let parts=[];function assemble(){return "<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>"+data.base+"</style></head><body>"+parts.map(t=>t.replace(/```html?/g,"").replace(/```/g,"")).join("")+"</body></html>"}
+function chips(){const box=$("runs");RUNS.forEach(r=>{const b=document.createElement("button");b.className="run";b.dataset.id=r.id;b.setAttribute("aria-pressed","false");b.innerHTML=r.label+" <small></small>";b.onclick=()=>play(r.id);box.appendChild(b);load(r.id).then(d=>b.querySelector("small").textContent=Math.round(rate(d))+" tok/s")})}
+let blob="";function show(h){const f=$("site");if(blob)URL.revokeObjectURL(blob);blob=h?URL.createObjectURL(new Blob([h],{type:"text/html"})):"";f.src=blob||"about:blank"}
+function clean(t){return t.replace(/^[\s\S]*?```html?\s*/i,"").replace(/```[\s\S]*$/,"")}
+function shortPrompt(p){const s=p.split("\n")[0];return s.length>160?s.slice(0,157)+"…":s}
+async function play(id){
+  cancelAnimationFrame(raf);cur=RUNS.find(r=>r.id===id);data=await load(id);
+  document.querySelectorAll(".run").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  $("panes").className="panes"+(cur.kind==="site"||cur.kind==="par"?" site":"")+(cur.kind==="par"?" par":"");
+  $("panes").classList.toggle("five5",cur.kind==="five");
+  $("five").innerHTML=cur.kind==="five"?data.parts.map(p=>`<div class="tile"><iframe sandbox="allow-scripts" title="${p.biz}"></iframe><b>${p.biz} · 0</b></div>`).join("")+`<div class="tile note">${data.parts.length} sites, one Mac.<br>Each gets its own writer;<br>all of them run at once.</div>`:"";
+  tileBlobs.forEach(u=>u&&URL.revokeObjectURL(u));tileBlobs=[];dirty=new Set();
+  parts=data.parts?data.parts.map(()=>""):[];$("grid").innerHTML=data.parts?data.parts.map(p=>`<pre data-k="${p.key}"></pre>`).join(""):"";$("panes").classList.toggle("story",cur.kind==="story");
+  $("prompt").innerHTML="<b>Prompt</b> · "+shortPrompt(data.prompt).replace(/</g,"&lt;");
+  $("out").textContent="";show("");text="";i=0;pts=[];win=[];peak=0;lastPaint=0;$("peak").textContent="–";
+  $("first").textContent=data.chunks[0][0]+" ms";$("note").textContent="Replaying at real speed…";$("ctl").textContent="Stop";
+  start=performance.now();raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  const c=data.chunks,t=now-start;let added="";
+  const touched=new Set();while(i<c.length&&c[i][0]<=t){added+=c[i][1];if(c[i].length>2){parts[c[i][2]]+=c[i][1];touched.add(c[i][2])}i++}
+  if(cur.kind==="par")touched.forEach(k=>{const e=$("grid").children[k];e.textContent=parts[k];e.scrollTop=e.scrollHeight});
+  if(cur.kind==="five")touched.forEach(k=>dirty.add(k));
+  if(added){text+=added;const o=$("out"),stick=o.scrollTop+o.clientHeight>=o.scrollHeight-40;o.textContent=text;if(stick)o.scrollTop=o.scrollHeight}
+  const total=data.chunks.reduce((a,x)=>a+x[1].length,0),tok=Math.round(data.tokens*text.length/total),el=Math.max(0,t-c[0][0])/1000;
+  const r=el>.25?tok/el:0;$("tps").firstChild.nodeValue=Math.round(r);$("tok").textContent=tok.toLocaleString();$("secs").textContent=(t/1000).toFixed(1);
+  if(el>.25)pts.push(r);spark();
+  win.push([t,tok]);while(win.length&&win[0][0]<t-500)win.shift();
+  if(win.length>1&&tok>40){const w=(tok-win[0][1])/((t-win[0][0])/1000);if(w>peak&&t-win[0][0]>400){peak=w;$("peak").textContent=Math.round(peak)}}
+  if(cur.kind==="site"&&now-lastPaint>450){lastPaint=now;show(clean(text))}
+  if(cur.kind==="par"&&now-lastPaint>450){lastPaint=now;show(assemble())}
+  if(cur.kind==="five"&&now-lastPaint>500){lastPaint=now;paintTiles()}
+  if(i<c.length)raf=requestAnimationFrame(tick);else done();
+}
+let tileBlobs=[],dirty=new Set();
+function paintTiles(all){const tiles=$("five").children;(all?data.parts.map((_,k)=>k):[...dirty]).forEach(k=>{
+  const f=tiles[k].querySelector("iframe"),h=clean(parts[k]);if(tileBlobs[k])URL.revokeObjectURL(tileBlobs[k]);
+  tileBlobs[k]=URL.createObjectURL(new Blob([h],{type:"text/html"}));f.src=tileBlobs[k];
+  const n=Math.round(data.parts[k].tokens*parts[k].length/data.parts[k].chunks.reduce((a,x)=>a+x[1].length,0)),fin=n>=data.parts[k].tokens;
+  tiles[k].classList.toggle("done",fin);tiles[k].querySelector("b").textContent=`${data.parts[k].biz} · ${n.toLocaleString()} tokens${fin?" ✓":""}`});dirty=new Set()}
+function done(){if(cur.kind==="five")paintTiles(true);if(cur.kind==="site")show(clean(text));if(cur.kind==="par")show(assemble());$("tps").firstChild.nodeValue=Math.round(rate(data));
+  $("note").textContent=`Finished: ${data.tokens.toLocaleString()} tokens in ${((data.chunks.at(-1)[0]-data.chunks[0][0])/1000).toFixed(1)} s after the first one.`;$("ctl").textContent="Replay"}
+function spark(){const cv=$("spark"),w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}
+  const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);if(pts.length<2)return;
+  const mx=Math.max(...pts)*1.1,n=pts.length;g.beginPath();pts.forEach((p,k)=>{const x=k/(n-1)*w,y=h-p/mx*h;k?g.lineTo(x,y):g.moveTo(x,y)});
+  g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent");g.lineWidth=2;g.stroke()}
+$("ctl").onclick=()=>{if($("ctl").textContent==="Stop"){cancelAnimationFrame(raf);$("note").textContent="Stopped.";$("ctl").textContent="Replay"}else play(cur.id)};
+chips();play("five");
+</script>
+</body>
+</html>
