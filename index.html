@@ -539,12 +539,13 @@ footer{padding-block:30px 46px;color:var(--ink-2);font-size:.9rem;border-top:1px
         <span class="mono" style="color:inherit;opacity:.75">A separate room</span>
         <h2>Talk to BMO</h2>
         <p>BMO is a voice model I trained. It listens and talks at the same time, like a person does. Press the button and talk. BMO answers right here.</p>
+        <p><b>BMO may not answer.</b> It runs on my own computer, and I don’t always have it on.</p>
         <div class="bt" id="bmotalk" data-state="idle">
           <button type="button" class="enter" id="bmobtn">Talk to BMO</button>
           <p id="bmostatus" class="tstatus" aria-live="polite">Press the button and allow the microphone. Headphones work best.</p>
           <div class="tbox"><span class="mono">BMO says</span><p id="bmosaid" class="tsaid" data-empty="BMO’s words will show here while it talks."></p></div>
         </div>
-        <small>BMO runs on my own computer and talks to one person at a time. Nothing you say is saved. <a href="https://chad.tail874af4.ts.net/" style="color:inherit">Open BMO’s own page ↗</a></small>
+        <small>BMO talks to one person at a time, and nothing you say is saved. <a href="https://chad.tail874af4.ts.net/" style="color:inherit">Open BMO’s own page ↗</a></small>
       </div>
     </div>
     <div class="files" style="margin-top:20px;grid-template-columns:minmax(0,1fr)">
@@ -765,7 +766,7 @@ const P=[
    ["Checked against plain code", "I wrote the same rule as ordinary Python first. The network matches it on all 481,820 game states I checked."],
    ["What did not work", "I tried the same idea on BMO’s voice model, to remove its habit of looping. I found a direction that separates looping words from fresh ones, but editing it out did not fix the loop."]]},
  {id:"bmo",art:"A sleeping orange cat",cat:"Robot",name:"BMO",c:"--p5",state:"In progress",
-  what:"A two-wheel balancing robot with a face, camera, mic and speaker. A Raspberry Pi runs the face; an ESP32 is meant to run the balance loop. Its voice is a full-duplex speech model on the Mac that listens while it talks, streamed to the robot over the home network.",
+  what:"A two-wheel balancing robot with a face, camera, mic and speaker. A Raspberry Pi runs the face; an ESP32 is meant to run the balance loop. Its voice is a full-duplex speech model on my gaming PC that listens while it talks, streamed to the robot over the home network.",
   facts:[["Voice model","PersonaPlex 7B with my own trained adapter, public on Hugging Face"],["Voice speed","60.8 ms per frame; real time needs under 80"],["Reply delay","0.47 to 0.62 s after you stop talking"],["Missing","No CAD files and no verified balance firmware yet"]],
   how:[["The model", "PersonaPlex, a 7-billion-parameter speech model built on Kyutai’s Moshi. It is full duplex: it hears and speaks at once, in 80 ms frames, and never waits for you to finish. I run it at 4-bit precision."],
    ["Making it real time", "The first port ran at 181 ms a frame, more than twice too slow. Moving it to a faster runtime brought it to 60.8 ms, under the 80 ms clock."],
@@ -1140,7 +1141,7 @@ const KIND={"Hand-written Breakout net":"Research","Painter":"Research","Evo":"R
  ["Garden","Running","In daily use, with eight themes to pick from."],
  ["Voice with Hands","v3.0.0","Installed as a Mac app. Renamed from EyePaint on November 28."],
  ["Hand-written Breakout net","Result in","456.3 against the paper’s 517.4. Lost the one-shot comparison 10.1 to 517.4."],
- ["BMO voice","Public","Runs in real time on the Mac. Anyone can talk to it from the BMO tab, and the model is public on Hugging Face."],
+ ["BMO voice","Public","Runs on my gaming PC when I have it on. You can talk to it from the BMO tab then, and the model is public on Hugging Face."],
  ["BMO body","Not built","Face app works. No CAD files, no verified balance firmware."],
  ["Painter","Private","Training loops built and run. The model is not published."],
  ["Warden and Governor","Running","The governor service is loaded on the Mac. The warden runs on the always-on laptop."],
