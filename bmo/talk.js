@@ -2,7 +2,7 @@
 // Protocol (Kyutai/Moshi): server sends 0x00 when ready; 0x01 + Opus audio both ways; 0x02 + text from BMO.
 // One caller at a time: a second caller is closed with reason "busy"; a guest call is closed with "time" at the cap.
 (() => {
-  const DOORS = ["wss://chad.tail874af4.ts.net/api/chat", "wss://chads-macbook-pro.tail874af4.ts.net:8443/api/chat"];
+  const DOORS = ["wss://chad.tail874af4.ts.net/api/chat"];
   const base = document.currentScript.src.replace(/[^/]+$/, "");
   const $ = id => document.getElementById(id);
   const root = $("bmotalk"), btn = $("bmobtn"), status = $("bmostatus"), said = $("bmosaid"), room = root.closest(".bmo");
@@ -112,7 +112,7 @@
       if (r.ws) { wire(r.ws, feed); return show("live", "BMO is listening. Just talk."); }
       busy = busy || r.why === "busy";
     }
-    stop(busy ? "BMO is talking to someone right now. Try again in a minute." : "BMO is asleep right now. Try again later.");
+    stop(busy ? "BMO is talking to someone right now. Try again in a minute." : "BMO isn’t on right now. It runs on my own computer, and I don’t always have it on. Try again another time.");
   }
 
   btn.onclick = () => (live ? stop() : start());
