@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chad Rothstein's Shelf</title>
 <meta name="description" content="Chad Rothstein: tools that run at home on hardware I already own, a hand-written neural network, a voice model, and a benchmark for new mathematics.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2740'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%239fb0ff'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap">
 <style>:root{color-scheme:dark}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -860,16 +861,22 @@ $("pilist").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX
 $("pibtn").onclick=()=>piOpen(!$("pishell").classList.contains("open"));
 addEventListener("click",e=>{if(!e.target.closest(".pindex"))piOpen(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pishell").classList.contains("open")){piOpen(false);$("pibtn").focus()}});
-$("sgo").onclick=()=>{const g=GO[P[cur].id];if(g&&g[0]==="url"){location.href=g[1];return}if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
+// every "Try it" button goes through here, so the two sets of buttons cannot drift apart
+function go(id){const g=GO[id];if(!g){$("sheet").scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(g[0]==="url"){location.href=g[1];return}
+  view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")}
+$("sgo").onclick=()=>go(P[cur].id);
 $("sprev").onclick=()=>show(P[(cur+P.length-1)%P.length].id,true);
 $("snext").onclick=()=>show(P[(cur+1)%P.length].id,true);
 const cOpen=on=>{$("cpanel").hidden=!on;$("cbtn").setAttribute("aria-expanded",on)};
 $("cbtn").onclick=()=>cOpen($("cpanel").hidden);
+addEventListener("click",e=>{if(!e.target.closest(".cdrop"))cOpen(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cpanel").hidden){cOpen(false);$("cbtn").focus()}});
 $("mailcopy").onclick=async()=>{const b=$("mailcopy");try{await navigator.clipboard.writeText($("mail").textContent);b.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("mail"));const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent="Selected"}setTimeout(()=>{b.textContent="Copy"},1600)};
 // desk views: one thing on the desk at a time
 const VIEWS=[["bench","Experiments"],["bmo","BMO"],["files","NMR + Proofs"],["wall","Wall"],["notebook","Notebook"],["ledger","Project files"]];
 function view(id,scroll){
+  if(!VIEWS.some(([v])=>v===id))return;   // never leave the desk empty
   VIEWS.forEach(([v])=>{$(v).hidden=v!==id});
   [...$("deskbar").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===id));
   if(scroll)$("desk").scrollIntoView({behavior:"smooth",block:"start"});
@@ -884,8 +891,10 @@ const EXPS=[["game","Watch a network play"],["evo","Evolve a population"],["rout
 function pick(x){document.querySelectorAll("[data-x]").forEach(t=>{t.hidden=t.dataset.x!==x});[...$("xpick").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===x))}
 EXPS.forEach(([k,n])=>{const b=el("button",{type:"button",textContent:n});b.dataset.k=k;b.onclick=()=>pick(k);$("xpick").append(b)});
 pick("game");
-$("sheet").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=GO[b.dataset.go];view(g[0],true);if(g[1])pick(g[1]);if(g[0]==="notebook")tab(1);if(g[0]==="files")npick("write")};
-const fromHash=()=>{const h=location.hash.slice(1);if(P.some(p=>p.id===h))show(h);else if(VIEWS.some(v=>v[0]===h))view(h,true);else if(h==="elsewhere")setTimeout(()=>{view("notebook",true);tab(T.findIndex(t=>t.n==="Elsewhere"))},0)};
+$("sheet").onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
+// links to a desk section always open it, even when the address already ends in that name
+addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]'),v=a&&a.getAttribute("href").slice(1);if(!VIEWS.some(x=>x[0]===v))return;e.preventDefault();view(v,true);try{history.replaceState(null,"","#"+v)}catch(x){}});
+const fromHash=()=>{const h=location.hash.slice(1);if(P.some(p=>p.id===h)){show(h);view(h)}else if(VIEWS.some(v=>v[0]===h))view(h,true);else if(h==="elsewhere")setTimeout(()=>{view("notebook",true);tab(T.findIndex(t=>t.n==="Elsewhere"))},0)};
 show(P[0].id);fromHash();addEventListener("hashchange",fromHash);
 
 // breakout, the real network
@@ -946,7 +955,7 @@ const NET={"c":{"4":[[0,0.002]],"8":[[0,0.004]],"12":[[0,0.006]],"16":[[0,0.008]
     $("gnote").textContent=mode==="you"?"Hold the arrows, or use the arrow keys. Slow is the fair speed.":"With sticky controls on, this is how it was scored. Turn them off and it stops losing the ball."};
   $("gspeed").onclick=e=>{const b=e.target.closest("button");if(!b)return;tick=+b.dataset.t;press($("gspeed"),b);go()};
   $("hands").querySelectorAll("button").forEach(b=>{b.onpointerdown=e=>{e.preventDefault();hold=+b.dataset.a};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{hold=0}});
-  addEventListener("keydown",e=>{if(mode!=="you")return;if(e.key==="ArrowLeft")hold=1;else if(e.key==="ArrowRight")hold=3});
+  addEventListener("keydown",e=>{if(mode!=="you"||$("bench").hidden||e.target.closest("input,textarea,summary,[role=option]"))return;if(e.key==="ArrowLeft")hold=1;else if(e.key==="ArrowRight")hold=3;else return;e.preventDefault()});
   addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight")hold=0});
   if(paused)$("gpause").textContent="Play";
   draw();go();
@@ -1103,8 +1112,8 @@ bars();
 // papers
 document.querySelectorAll("[data-paper]").forEach(b=>b.onclick=async()=>{
   const r=$("reader");r.hidden=false;$("rname").textContent="Full write-up";$("rbody").textContent="Loading…";r.scrollIntoView({behavior:"smooth",block:"start"});
-  try{const t=await (await fetch("papers/"+b.dataset.paper+".md")).text();$("rbody").innerHTML=window.marked?marked.parse(t):"<pre>"+t.replace(/[&<]/g,c=>c==="&"?"&amp;":"&lt;")+"</pre>"}
-  catch(e){$("rbody").textContent="The write-up could not load here. Open the published page to read it."}
+  try{const q=await fetch("papers/"+b.dataset.paper+".md");if(!q.ok)throw q.status;const t=await q.text();$("rbody").innerHTML=window.marked?marked.parse(t):"<pre>"+t.replace(/[&<]/g,c=>c==="&"?"&amp;":"&lt;")+"</pre>"}
+  catch(e){$("rbody").textContent="The write-up didn’t load. Check the connection and press the button again."}
 });
 $("rclose").onclick=()=>{$("reader").hidden=true;$("desk").scrollIntoView()};
 
